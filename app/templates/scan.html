@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Анализ папки · DiskDelta{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <div>
+        <h1>Анализ папки</h1>
+        <p>Файлы и их имена остаются на вашем устройстве.</p>
+    </div>
+    <label class="picker">
+        Выбрать папку
+        <input id="folder-input" type="file" webkitdirectory multiple>
+    </label>
+</section>
+
+<p id="notice" role="status">Выберите папку, чтобы увидеть, какие файлы занимают больше всего места.</p>
+<noscript>Для анализа включите JavaScript в браузере.</noscript>
+
+<section id="results" hidden>
+    <div class="summary" aria-live="polite">
+        <div><small>Папка</small><h2 id="folder-name"></h2></div>
+        <div><small>Файлов</small><strong id="file-count"></strong></div>
+        <div>
+            <small>Общий размер</small>
+            <strong id="total-size"></strong>
+            <small id="exact-size"></small>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Путь в папке</th>
+                <th scope="col" aria-sort="descending">Размер ↓</th>
+            </tr>
+        </thead>
+        <tbody id="file-rows"></tbody>
+    </table>
+    <nav id="pages" aria-label="Страницы таблицы" hidden>
+        <button type="button" id="prev">Назад</button>
+        <span id="page-number" aria-live="polite"></span>
+        <button type="button" id="next">Далее</button>
+    </nav>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='scan.js') }}"></script>
+{% endblock %}
