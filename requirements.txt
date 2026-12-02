@@ -1,1 +1,1 @@
-fastapiuvicornJinja2pytest
+fastapiuvicornJinja2pytestpydantic>=2,<3

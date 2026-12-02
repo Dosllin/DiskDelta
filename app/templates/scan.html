@@ -6,7 +6,11 @@
 <section class="intro">
     <div>
         <h1>Анализ папки</h1>
-        <p>Файлы и их имена остаются на вашем устройстве.</p>
+        <p>
+            Просмотр работает на вашем устройстве. При сравнении на сервер
+            отправляются имена папок, относительные пути и размеры файлов.
+            Содержимое файлов остаётся у вас.
+        </p>
     </div>
     <label class="picker">
         Выбрать папку
@@ -27,6 +31,22 @@
             <small id="exact-size"></small>
         </div>
     </div>
+    <h2>Сравнение замеров</h2>
+
+    <button type="button" id="remember">Запомнить первый замер</button>
+    <button type="button" id="compare" disabled>Сравнить</button>
+
+    <p id="compare-status" role="status"></p>
+
+    <div id="comparison" hidden>
+        <h3>Папки</h3>
+        <div id="folder-changes"></div>
+
+        <h3>Изменившиеся файлы</h3>
+        <div id="file-changes"></div>
+    </div>
+
+    <h2>Файлы текущего замера</h2>
     <table>
         <thead>
             <tr>
