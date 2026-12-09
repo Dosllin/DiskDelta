@@ -205,3 +205,36 @@ function renderChanges(containerId, changes) {
 
     container.appendChild(table);
 }
+
+
+async function restoreFirstSnapshot() {
+    const id = localStorage.getItem("firstSnapshotId");
+    if (id === null) return;
+
+    const pickerWasDisabled = input.disabled;
+    input.disabled = true;
+
+    try {
+        const response = await fetch(`/api/snapshots/${id}`);
+
+        if (response.status === 404) {
+            localStorage.removeItem("firstSnapshotId");
+            notice.textContent = "Сохранённый замер удалён. Выбери папку для нового замера.";
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(`Сервер вернул код ${response.status}`);
+        }
+
+        firstSnapshot = await response.json();
+        notice.textContent =
+            `Первый замер загружен: ${firstSnapshot.root_name}. Выбери папку для сравнения.`;
+    } catch (error) {
+        notice.textContent = `Не удалось загрузить первый замер. ${error.message}`;
+    } finally {
+        input.disabled = pickerWasDisabled;
+    }
+}
+
+restoreFirstSnapshot();
