@@ -1,0 +1,17 @@
+.login-panel {
+    max-width: 24rem;
+    margin: 3rem auto;
+}
+.login-panel form {
+    display: grid;
+    gap: .5rem;
+    margin-top: 1.5rem;
+}
+.login-panel input {
+    width: 100%;
+    padding: .7rem;
+    margin-bottom: .6rem;
+    border: 1px solid var(--ink);
+    border-radius: .5rem;
+    font: inherit;
+}

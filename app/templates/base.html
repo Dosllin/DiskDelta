@@ -4,11 +4,44 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}DiskDelta{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+    <script src="{{ url_for('static', path='theme.js') }}?v=2f89c89e1211"></script>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=07cf8a6e6705">
+    <link rel="stylesheet" href="{{ url_for('static', path='account.css') }}?v=c6472c4cea61">
+    {% block head %}{% endblock %}
 </head>
 <body>
-    <header><span aria-hidden="true">Δ</span> DiskDelta</header>
+    <header class="mast">
+        <div class="mast-inner">
+            <a class="brand" href="{{ url_for('scan_page') }}"><span class="brand-mark" aria-hidden="true">Δ</span>DiskDelta</a>
+            <nav aria-label="Основная навигация">
+                <a href="{{ url_for('scan_page') }}" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Обзор</a>
+                <a id="favorites-link" href="{{ url_for('favorites') if request.session.get('user_id') else url_for('login_page') }}" {% if request.url.path.startswith('/favorites') %}aria-current="page"{% endif %}>Избранное</a>
+            </nav>
+            <div class="tools">
+                <label for="theme">Тема</label>
+                <select id="theme" aria-label="Тема оформления">
+                    <option value="system">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option>
+                </select>
+                <a class="account-link" id="account-link" data-favorites="{{ url_for('favorites') }}" href="{{ url_for('login_page') }}"
+                   {% if request.session.get("user_id") %}data-me="{{ url_for('account_me') }}"{% endif %}
+                   {% if request.url.path != '/login' %}aria-haspopup="dialog"{% endif %}>
+                    <span>{{ 'Аккаунт' if request.session.get('user_id') else 'Войти' }}</span>
+                </a>
+            </div>
+        </div>
+    </header>
     <main>{% block content %}{% endblock %}</main>
+    {% if request.url.path != '/login' %}
+    <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
+        <header>
+            <h2 id="account-title">Авторизация</h2>
+            <button type="button" class="secondary" data-close>Закрыть</button>
+        </header>
+        {% include "_account_form.html" %}
+    </dialog>
+    <script defer src="{{ url_for('static', path='login.js') }}?v=4e10578b1279"></script>
+    {% endif %}
+    <script defer src="{{ url_for('static', path='account.js') }}?v=cc6c412a6ea7"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

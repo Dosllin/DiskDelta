@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_size.html" import size %}
+{% block title %}Избранное — DiskDelta{% endblock %}
+{% block content %}
+<header class="page-head">
+    <h1>Избранное</h1>
+    <a class="button secondary" href="{{ url_for('scan_page') }}">Выбрать папку</a>
+</header>
+{% if snapshots %}
+<form id="snapshot-selection" method="get" action="{{ url_for('compare_favorites') }}">
+    <div class="selection-bar">
+        <div>
+            <strong id="selection-status" role="status">Выбрано 0 из 2</strong>
+            <p id="selection-hint">{% if snapshots|length == 1 %}Сохрани ещё один замер для сравнения.{% else %}Выбери две карточки. Более ранний замер станет «До».{% endif %}</p>
+        </div>
+        <div class="actions">
+            <button type="button" class="secondary" id="clear" hidden>Сбросить</button>
+            <button type="submit" id="run-compare" disabled>Сравнить</button>
+        </div>
+    </div>
+    <input type="hidden" name="before_id"><input type="hidden" name="after_id">
+    <div id="folder-groups">
+    {% for folder, items in snapshots|groupby('root_name', case_sensitive=true) %}
+        <section class="folder-group" data-folder="{{ folder }}" style="--columns: {{ [items|length, 4]|min }}">
+            <h2><span class="folder-icon" aria-hidden="true"></span>{{ folder }} <span class="count" aria-label="Количество замеров">{{ items|length }}</span></h2>
+            <div class="card-grid">
+            {% for item in items %}
+                <label class="snapshot-card">
+                    <input type="checkbox" class="snapshot-choice" value="{{ item.id }}" data-time="{{ item.created_at.isoformat(timespec='microseconds') }}" aria-label="Выбрать {{ folder }}, замер № {{ item.id }}">
+                    <span class="card-top"><span>Замер № {{ item.id }}</span><span class="selection-role" aria-hidden="true"></span></span>
+                    <time datetime="{{ item.created_at.isoformat() }}">{{ item.created_at.strftime('%d.%m.%Y · %H:%M') }}</time>
+                    <span class="card-size">{{ size(item.total_size_bytes) }}</span>
+                    <span class="card-foot">Файлов: {{ item.file_count }}</span>
+                </label>
+            {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+    </div>
+</form>
+<noscript>Для выбора двух замеров включи JavaScript.</noscript>
+{% else %}<p class="empty">Сохранённых замеров пока нет. Выбери папку и сохрани первый замер.</p>{% endif %}
+{% endblock %}
+{% block scripts %}{% if snapshots %}<script src="{{ url_for('static', path='favorites.js') }}"></script>{% endif %}{% endblock %}

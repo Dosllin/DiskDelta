@@ -1,0 +1,43 @@
+.account-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    min-width: 0;
+    max-width: 15ch;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+.account-link:hover { background: var(--tint); }
+.account-link span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.account-dialog {
+    width: min(25rem, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 24px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.account-dialog::backdrop { background: rgb(12 22 17 / .52); }
+.account-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.account-dialog #login-form { display: grid; gap: 8px; margin-top: 20px; }
+.account-dialog #login-form button { margin-top: 6px; }
+.account-dialog #login-status:empty { display: none; }
+.account-exit { margin-top: 16px; }
+.account-exit button { width: 100%; }
+@media (max-width: 500px) {
+    .tools { min-width: 0; }
+    .account-link { max-width: 10ch; }
+}
+.folder-heading, .save-feedback { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.folder-heading h2 { min-width: 0; overflow-wrap: anywhere; }
+button.save-star {
+    width: 40px; height: 40px; min-height: 40px; padding: 8px; border: 0;
+    background: transparent; color: var(--accent);
+}
+button.save-star:hover:enabled { background: var(--tint); box-shadow: none; }
+button.save-star:disabled { background: transparent; color: var(--accent); }
+.save-star.is-saved svg { fill: currentColor; }
+.save-feedback { font-size: 14px; color: var(--muted); }
+.save-feedback:has(#save-status:not(:empty)) { margin-top: 10px; }

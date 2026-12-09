@@ -23,7 +23,17 @@
 
 <section id="results" hidden>
     <div class="summary" aria-live="polite">
-        <div><small>Папка</small><h2 id="folder-name"></h2></div>
+        <div>
+            <small>Папка</small>
+            <div class="folder-heading">
+                <h2 id="folder-name"></h2>
+                <button id="remember" class="save-star" type="button" aria-label="Сохранить замер в избранное" title="Сохранить замер в избранное">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m12 2.8 2.85 5.85 6.46.94-4.66 4.55 1.1 6.43L12 17.54l-5.75 3.03 1.1-6.43-4.66-4.55 6.46-.94z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
         <div><small>Файлов</small><strong id="file-count"></strong></div>
         <div>
             <small>Общий размер</small>
@@ -31,19 +41,9 @@
             <small id="exact-size"></small>
         </div>
     </div>
-    <h2>Сравнение замеров</h2>
-
-    <button type="button" id="remember">Запомнить первый замер</button>
-    <button type="button" id="compare" disabled>Сравнить</button>
-
-    <p id="compare-status" role="status"></p>
-
-    <div id="comparison" hidden>
-        <h3>Папки</h3>
-        <div id="folder-changes"></div>
-
-        <h3>Изменившиеся файлы</h3>
-        <div id="file-changes"></div>
+    <div class="save-feedback">
+        <p id="save-status" role="status"></p>
+        <a id="open-favorite" href="{{ url_for('favorites') }}" hidden>Открыть избранное</a>
     </div>
 
     <h2>Файлы текущего замера</h2>
@@ -65,5 +65,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', path='scan.js') }}"></script>
+<script src="{{ url_for('static', path='scan.js') }}?v=c1a4f3617bf9"></script>
 {% endblock %}

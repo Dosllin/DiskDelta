@@ -1,0 +1,13 @@
+<form id="login-form" method="post" action="{{ url_for('login') }}" data-success-url="{{ url_for('favorites') }}">
+    <label for="username">Логин</label>
+    <input id="username" name="username" autocomplete="username" maxlength="20" required>
+    <label for="password">Пароль</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" maxlength="20" required>
+    <button type="submit">Войти</button>
+    <p id="login-status" role="status"></p>
+</form>
+
+<form class="account-exit" {% if not request.session.get("user_id") %}hidden{% endif %} method="post" action="{{ url_for('account_logout') }}">
+    <button class="secondary" type="submit">Выйти из аккаунта</button>
+</form>
+

@@ -1,0 +1,11 @@
+{% macro size(value, signed=false) -%}
+    {%- set n = value|int|abs -%}
+    {%- set units = ['Б', 'КиБ', 'МиБ', 'ГиБ', 'ТиБ', 'ПиБ', 'ЭиБ'] -%}
+    {%- set scale = namespace(unit=0, value=n) -%}
+    {%- for i in range(1, units|length) if n >= 1024 ** i -%}
+        {%- set scale.unit = i -%}
+        {%- set scale.value = n / (1024 ** i) -%}
+    {%- endfor -%}
+    {%- set number = ('%.2f'|format(scale.value)).rstrip('0').rstrip('.') if scale.unit else n|string -%}
+    <span class="quantity" title="{{ '{:,}'.format(value|int)|replace(',', ' ') }} Б">{{ '−' if value < 0 else ('+' if signed and value > 0 else '') }}{{ number|replace('.', ',') }} {{ units[scale.unit] }}</span>
+{%- endmacro %}
