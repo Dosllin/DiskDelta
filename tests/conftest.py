@@ -23,8 +23,8 @@ def client(test_engine, monkeypatch):
     from app.main import app
 
     def override_db():
-        with Session(test_engine) as session:
-            yield session
+        with Session(test_engine) as db:
+            yield db
 
     app.dependency_overrides[get_db] = override_db
     try:
