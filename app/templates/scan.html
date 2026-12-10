@@ -27,11 +27,6 @@
             <small>Папка</small>
             <div class="folder-heading">
                 <h2 id="folder-name"></h2>
-                <button id="remember" class="save-star" type="button" aria-label="Сохранить замер в избранное" title="Сохранить замер в избранное">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m12 2.8 2.85 5.85 6.46.94-4.66 4.55 1.1 6.43L12 17.54l-5.75 3.03 1.1-6.43-4.66-4.55 6.46-.94z"/>
-                    </svg>
-                </button>
             </div>
         </div>
         <div><small>Файлов</small><strong id="file-count"></strong></div>
@@ -40,6 +35,19 @@
             <strong id="total-size"></strong>
             <small id="exact-size"></small>
         </div>
+    </div>
+    <div class="snapshot-destination">
+                <div id="collection-fields" hidden>
+                    <label for="snapshot-collection">Коллекция</label>
+                    <button class="secondary destination-button" type="button" id="snapshot-collection" value="" aria-haspopup="dialog"><span>Без коллекции</span><span aria-hidden="true">⌄</span></button>
+                    <input id="collection-name" aria-label="Название новой коллекции" placeholder="Название коллекции" maxlength="20" required hidden>
+                </div>
+                <button id="remember" type="button">
+                    <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 2h10v14l-5-3-5 3z"/>
+                    </svg>
+                    <span>Сохранить замер</span>
+                </button>
     </div>
     <div class="save-feedback">
         <p id="save-status" role="status"></p>
@@ -65,5 +73,6 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', path='scan.js') }}?v=c1a4f3617bf9"></script>
+{% include "_collection_picker.html" %}
+<script src="{{ url_for('static', path='scan.js') }}?v=picker-1"></script>
 {% endblock %}

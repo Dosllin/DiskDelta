@@ -1,0 +1,8 @@
+<dialog id="collection-picker" class="collection-picker" aria-labelledby="picker-heading">
+    <form method="dialog">
+        <header><h2 id="picker-heading">Выбрать коллекцию</h2><button class="secondary" value="cancel" aria-label="Закрыть">×</button></header>
+        <div class="picker-options" role="radiogroup" aria-labelledby="picker-heading"></div>
+        <footer><button value="cancel" class="secondary">Отмена</button><button value="apply" id="picker-apply">Выбрать</button></footer>
+    </form>
+</dialog>
+<script src="{{ url_for('static', path='collection-picker.js') }}"></script>

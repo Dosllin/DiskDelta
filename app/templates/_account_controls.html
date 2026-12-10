@@ -1,0 +1,16 @@
+<div class="dd-account" id="dd-account" data-me="{{ url_for('account_me') }}">
+  <button type="button" class="dd-quiet" id="account-link"
+          {% if request.session.get('user_id') %}hidden{% endif %}>Войти</button>
+  <div class="dd-member" {% if not request.session.get('user_id') %}hidden{% endif %}>
+    <span class="dd-name">{{ request.session.get('username') or 'Аккаунт' }}</span>
+    <form method="post" action="{{ url_for('account_logout') }}">
+      <button class="dd-quiet dd-logout" type="submit">Выйти</button>
+    </form>
+  </div>
+</div>
+<dialog id="account-dialog" class="dd-dialog" aria-label="Вход или регистрация">
+  <button type="button" class="dd-close" aria-label="Закрыть окно">×</button>
+  {% include "_dd_auth_fields.html" %}
+</dialog>
+<link rel="stylesheet" href="{{ url_for('static', path='dd-account.css') }}">
+<script defer src="{{ url_for('static', path='dd-account.js') }}"></script>

@@ -18,6 +18,54 @@ let awaitingLogin = false;
 const star = document.getElementById("remember");
 const saveStatus = document.getElementById("save-status");
 const favoriteLink = document.getElementById("open-favorite");
+const collectionFields = document.getElementById("collection-fields");
+const collectionSelect = document.getElementById("snapshot-collection");
+const collectionName = document.getElementById("collection-name");
+let loadingCollections = false;
+let destinations = [];
+
+function chooseDestination(value, name) {
+    collectionSelect.value = value;
+    collectionSelect.firstElementChild.textContent = name;
+    collectionName.hidden = value !== "new";
+}
+
+async function loadCollections() {
+    loadingCollections = true;
+    collectionFields.hidden = false;
+    destinations = [];
+    chooseDestination("", "Без коллекции");
+    collectionName.hidden = true;
+    collectionName.value = "";
+    updateStar();
+    try {
+        const response = await fetch("/api/collections");
+        if (response.status === 401) {
+            collectionFields.hidden = true;
+            return;
+        }
+        if (!response.ok) throw new Error();
+        const { collections } = await response.json();
+        destinations = collections;
+    } catch {
+        saveStatus.textContent = "Не удалось загрузить коллекции. Можно сохранить без коллекции или обновить страницу.";
+    } finally {
+        loadingCollections = false;
+        updateStar();
+    }
+}
+
+collectionSelect.addEventListener("click", async () => {
+    const options = [
+        {value: "", name: "Без коллекции"},
+        ...destinations.map(c => ({value: String(c.id), name: c.name})),
+        {value: "new", name: "+ Новая коллекция"}
+    ];
+    const value = await pickCollection(options, collectionSelect.value, "Коллекция замера", "Выбрать");
+    if (value === undefined) return;
+    chooseDestination(value, options.find(o => o.value === value).name);
+    if (!collectionName.hidden) collectionName.focus();
+});
 
 function collectFiles(fileList) {
     // У всех путей одна корневая папка. Сохраняем её имя отдельно.
@@ -82,7 +130,10 @@ function renderFileList(result) {
 }
 
 function updateStar() {
-    star.disabled = saving || saved;
+    star.querySelector("span").textContent = saved ? "Сохранено" : saving ? "Сохраняем…" : "Сохранить замер";
+    star.disabled = saving || saved || loadingCollections;
+    collectionSelect.disabled = star.disabled;
+    collectionName.disabled = star.disabled;
     star.classList.toggle("is-saved", saved);
     const label = saved ? "Замер сохранён в избранном" : "Сохранить замер в избранное";
     star.title = label;
@@ -110,24 +161,54 @@ if (!("webkitdirectory" in input)) {
 }
 
 async function saveSnapshot() {
-    if (!currentSnapshot || saving || saved) return;
+    if (!currentSnapshot || saving || saved || loadingCollections) return;
+    if (collectionSelect.value === "new") {
+        collectionName.value = collectionName.value.trim();
+        if (!collectionName.reportValidity()) return;
+    }
     saving = true;
     input.disabled = true;
     updateStar();
     saveStatus.textContent = "Сохраняем замер…";
     try {
+        if (collectionSelect.value === "new") {
+            const created = await fetch("/api/collections", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: collectionName.value })
+            });
+            if (created.status === 401) {
+                promptForLogin();
+                return;
+            }
+            if (!created.ok) {
+                saveStatus.textContent = "Не удалось создать коллекцию. Проверь название и попробуй ещё раз.";
+                return;
+            }
+            const collection = await created.json();
+            destinations.push(collection);
+            chooseDestination(String(collection.id), collection.name);
+            collectionName.hidden = true;
+            collectionName.value = "";
+        }
         const response = await fetch("/api/snapshots", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(currentSnapshot)
+            body: JSON.stringify({
+                ...currentSnapshot,
+                collection_id: collectionSelect.value ? Number(collectionSelect.value) : null
+            })
         });
         if (response.status === 401) {
-            saveStatus.textContent = "Войди, чтобы сохранить этот замер.";
-            awaitingLogin = true;
-            document.getElementById("account-link").click();
+            promptForLogin();
         } else if (response.status === 201) {
             saved = true;
-            saveStatus.textContent = "Замер сохранён.";
+            saveStatus.textContent = collectionSelect.value
+                ? "Замер сохранён в коллекции «" + collectionSelect.firstElementChild.textContent + "»."
+                : "Замер сохранён.";
+        } else if (response.status === 404) {
+            await loadCollections();
+            saveStatus.textContent = "Коллекция недоступна. Выбери, куда сохранить замер.";
         } else {
             saveStatus.textContent = "Не удалось сохранить замер. Попробуй ещё раз.";
         }
@@ -141,14 +222,26 @@ async function saveSnapshot() {
 }
 
 star.addEventListener("click", saveSnapshot);
-document.addEventListener("account-login", () => {
+function promptForLogin() {
+    saveStatus.textContent = "Войди, чтобы сохранить этот замер.";
+    awaitingLogin = true;
+    document.getElementById("account-link").click();
+}
+
+if (document.getElementById("account-link").hidden) loadCollections();
+document.addEventListener("account-login", async () => {
+    const resumeSave = awaitingLogin;
+    awaitingLogin = false;
     saved = false;
-    updateStar();
-    if (awaitingLogin) {
-        awaitingLogin = false;
-        saveSnapshot();
-    } else {
-        saveStatus.textContent = "";
+    saveStatus.textContent = "";
+    await loadCollections();
+    if (resumeSave && !saveStatus.textContent) {
+        if (destinations.length === 0) {
+            saveSnapshot();
+        } else {
+            saveStatus.textContent = "Выбери коллекцию и нажми «Сохранить замер».";
+            collectionSelect.focus();
+        }
     }
 });
 document.getElementById("account-dialog")?.addEventListener("close", () => {

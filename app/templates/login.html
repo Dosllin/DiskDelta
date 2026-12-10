@@ -1,16 +1,12 @@
 {% extends "base.html" %}
-
-{% block title %}Вход — DiskDelta{% endblock %}
-
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', path='login.css') }}">{% endblock %}
-
+{% block title %}Аккаунт · DiskDelta{% endblock %}
 {% block content %}
-<section class="login-panel">
-    <h1>Вход</h1>
-    {% include "_account_form.html" %}
+<section class="dd-login-page">
+  {% if request.session.get('user_id') %}
+    <h1>Ты уже вошёл в аккаунт</h1>
+    <a href="/favorites">Открыть избранное</a>
+  {% else %}
+    {% include "_dd_auth_fields.html" %}
+  {% endif %}
 </section>
-{% endblock %}
-
-{% block scripts %}
-<script src="{{ url_for('static', path='login.js') }}?v=4e10578b1279"></script>
 {% endblock %}

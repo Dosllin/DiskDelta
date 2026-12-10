@@ -6,9 +6,16 @@
     <h1>Избранное</h1>
     <a class="button secondary" href="{{ url_for('scan_page') }}">Выбрать папку</a>
 </header>
-{% if snapshots %}
+<section class="collection-shelf" aria-labelledby="collections-heading">
+    <h2 id="collections-heading">Коллекции</h2>
+    <div id="collection-filters" aria-label="Фильтр по коллекции" role="group">
+        <button type="button" class="secondary" data-filter="all" aria-pressed="true">Все замеры</button>
+        <button type="button" class="secondary" data-filter="" aria-pressed="false">Без коллекции</button>
+    </div>
+    <p id="collection-error" role="status" hidden>Не удалось загрузить список коллекций.</p>
+</section>
 <form id="snapshot-selection" method="get" action="{{ url_for('compare_favorites') }}">
-    <div class="selection-bar">
+    <div class="selection-bar" {% if not snapshots %}hidden{% endif %}>
         <div>
             <strong id="selection-status" role="status">Выбрано 0 из 2</strong>
             <p id="selection-hint">{% if snapshots|length == 1 %}Сохрани ещё один замер для сравнения.{% else %}Выбери две карточки. Более ранний замер станет «До».{% endif %}</p>
@@ -25,20 +32,24 @@
             <h2><span class="folder-icon" aria-hidden="true"></span>{{ folder }} <span class="count" aria-label="Количество замеров">{{ items|length }}</span></h2>
             <div class="card-grid">
             {% for item in items %}
-                <label class="snapshot-card">
+                <article class="snapshot-card"{% if item.collection_id is defined %} data-collection="{{ item.collection_id if item.collection_id is not none else '' }}"{% endif %}>
+                    <label class="snapshot-content">
                     <input type="checkbox" class="snapshot-choice" value="{{ item.id }}" data-time="{{ item.created_at.isoformat(timespec='microseconds') }}" aria-label="Выбрать {{ folder }}, замер № {{ item.id }}">
                     <span class="card-top"><span>Замер № {{ item.id }}</span><span class="selection-role" aria-hidden="true"></span></span>
                     <time datetime="{{ item.created_at.isoformat() }}">{{ item.created_at.strftime('%d.%m.%Y · %H:%M') }}</time>
                     <span class="card-size">{{ size(item.total_size_bytes) }}</span>
                     <span class="card-foot">Файлов: {{ item.file_count }}</span>
-                </label>
+                    </label>
+                    <button class="move-collection" type="button" aria-haspopup="dialog" disabled>Сменить коллекцию</button>
+                </article>
             {% endfor %}
             </div>
         </section>
     {% endfor %}
     </div>
 </form>
+<p id="collection-empty" class="empty" {% if snapshots %}hidden{% endif %}>Сохранённых замеров пока нет.</p>
+<p id="move-status" role="status"></p>
 <noscript>Для выбора двух замеров включи JavaScript.</noscript>
-{% else %}<p class="empty">Сохранённых замеров пока нет. Выбери папку и сохрани первый замер.</p>{% endif %}
 {% endblock %}
-{% block scripts %}{% if snapshots %}<script src="{{ url_for('static', path='favorites.js') }}"></script>{% endif %}{% endblock %}
+{% block scripts %}{% include "_collection_picker.html" %}<script src="{{ url_for('static', path='favorites.js') }}?v=picker-1"></script>{% endblock %}

@@ -1,12 +1,15 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Snapshots, SnapshotFile
+from app.db.models import Snapshots, SnapshotFile, User
 
 
 def test_save_snapshot_file(test_engine):
     with Session(test_engine) as db:
-        snapshot = Snapshots(root_name = "Test")
+        owner = User(username="alice", password_hash="test-hash")
+        db.add(owner)
+        db.flush()
+        snapshot = Snapshots(root_name="Test", user_id=owner.id)
         db.add(snapshot)
         db.flush()
 
