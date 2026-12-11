@@ -1,0 +1,28 @@
+<section class="atlas" data-atlas aria-labelledby="atlas-title">
+    <header class="atlas-head">
+        <div><h2 id="atlas-title">{{ 'Карта изменений' if comparison else 'Карта размеров' }}</h2>
+            <p class="atlas-caption">{{ 'Площадь блока — суммарный прирост файлов.' if comparison else 'Площадь блока соответствует размеру файлов.' }}</p>
+        </div>
+        {% if comparison %}
+        <div class="map-switch" role="group" aria-label="Режим карты">
+            <button type="button" data-mode="gain" aria-pressed="true">Что выросло?</button>
+            <button type="button" data-mode="loss" aria-pressed="false">Что уменьшилось?</button>
+        </div>
+        {% endif %}
+    </header>
+    <div class="atlas-shell">
+        <div class="atlas-toolbar">
+            <button type="button" class="atlas-up tool-button" aria-label="На уровень выше" title="На уровень выше" disabled>↑</button>
+            <nav class="atlas-crumbs" aria-label="Путь на карте"></nav>
+            <strong class="atlas-total"></strong>
+        </div>
+        <div class="atlas-body">
+            <div class="atlas-plot" role="group" aria-label="Блоки карты"></div>
+            <aside class="atlas-index" aria-label="Содержимое папки"><h3>По размеру</h3><div class="atlas-items"></div></aside>
+        </div>
+        <div class="atlas-foot">
+            <label><input type="checkbox" class="atlas-nesting" checked> Миниатюры папок</label>
+            <p class="atlas-detail" role="status">Выбери папку, чтобы посмотреть её содержимое.</p>
+        </div>
+    </div>
+</section>
