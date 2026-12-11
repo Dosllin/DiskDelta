@@ -1,166 +1,287 @@
 (() => {
-    const form = document.getElementById("snapshot-selection");
-    const groups = document.getElementById("folder-groups");
-    const collator = new Intl.Collator("ru", { numeric: true, sensitivity: "base" });
-    const sortedGroups = Array.from(groups.children).sort((a, b) =>
-        collator.compare(a.dataset.folder, b.dataset.folder));
-    groups.append(...sortedGroups);
+    const byId = id => document.getElementById(id);
+    const form = byId("snapshot-selection");
+    const filters = byId("collection-filters");
+    const status = byId("work-status");
+    const editor = byId("edit-dialog");
+    const menu = byId("record-dialog");
+    const allRecords = () => [...form.querySelectorAll(".record")];
+    let collections = [];
+    let loaded = false;
+    let active = "all";
+    let record;
+    let editAction;
+    let editing = false;
 
-    const cards = Array.from(form.querySelectorAll(".snapshot-choice"));
-    const clear = document.getElementById("clear");
-    const compare = document.getElementById("run-compare");
-    const status = document.getElementById("selection-status");
-    const filters = document.getElementById("collection-filters");
-    let destinations = [];
-
-    function showCollection(key) {
-        for (const button of filters.children) {
-            button.setAttribute("aria-pressed", String(button.dataset.filter === key));
+    async function request(url, method = "GET", data) {
+        const options = {method};
+        if (data instanceof FormData) options.body = data;
+        else if (data !== undefined) {
+            options.headers = {"Content-Type": "application/json"};
+            options.body = JSON.stringify(data);
         }
-        let visible = 0;
-        for (const group of sortedGroups) {
-            let count = 0;
-            for (const label of group.querySelectorAll(".snapshot-card")) {
-                label.hidden = key !== "all" && label.dataset.collection !== key;
-                if (label.hidden) label.querySelector("input").checked = false;
-                else count++;
-            }
-            group.hidden = count === 0;
-            group.querySelector(".count").textContent = count;
-            group.style.setProperty("--columns", Math.min(count, 4));
-            visible += count;
+        const response = await fetch(url, options);
+        if (!response.ok) {
+            const messages = {401: "Войди в аккаунт.", 403: "Доступ запрещён.", 404: "Запись недоступна. Обнови страницу.", 422: "Проверь формат и содержимое данных."};
+            throw new Error(messages[response.status] || "Сервер не смог выполнить запрос.");
         }
-        const empty = document.getElementById("collection-empty");
-        empty.hidden = visible > 0;
-        empty.textContent = key === "all" ? "Сохранённых замеров пока нет." : "Здесь пока нет замеров.";
-        form.querySelector(".selection-bar").hidden = !visible;
-        refresh();
+        return response.json();
     }
 
-    function addCount(button, count) {
-        const badge = document.createElement("span");
-        badge.className = "filter-count";
-        badge.textContent = count;
-        button.append(badge);
-    }
-    addCount(filters.children[0], cards.length);
-    filters.children[1].disabled = true;
-    filters.addEventListener("click", event => {
-        const button = event.target.closest("button[data-filter]");
-        if (button) showCollection(button.dataset.filter);
-    });
-    async function loadFilters() {
-        try {
-            const [response, snapshotsResponse] = await Promise.all([
-                fetch("/api/collections", {cache: "no-store"}),
-                fetch("/api/snapshots", {cache: "no-store"})
-            ]);
-            if (!response.ok || !snapshotsResponse.ok) throw new Error();
-            const { collections } = await response.json();
-            const { snapshots } = await snapshotsResponse.json();
-            const byId = new Map(snapshots.map(snapshot => [String(snapshot.id), snapshot]));
-            const counts = new Map();
-            for (const card of cards) {
-                const snapshot = byId.get(card.value);
-                if (!snapshot || !Object.hasOwn(snapshot, "collection_id")) {
-                    document.getElementById("collection-error").textContent = "Сервер не передал данные о коллекциях для этих замеров. Обнови страницу. Если ошибка повторится, перезапусти DiskDelta.";
-                    throw new Error();
-                }
-                const key = String(snapshot.collection_id ?? "");
-                card.closest(".snapshot-card").dataset.collection = key;
-                counts.set(key, (counts.get(key) || 0) + 1);
-            }
-            addCount(filters.children[1], counts.get("") || 0);
-            filters.children[1].disabled = false;
-            destinations = collections;
-            for (const button of form.querySelectorAll(".move-collection")) button.disabled = false;
-            for (const collection of collections) {
-                const button = document.createElement("button");
-                button.type = "button";
-                button.className = "secondary";
-                button.dataset.filter = String(collection.id);
-                button.setAttribute("aria-pressed", "false");
-                button.textContent = collection.name;
-                addCount(button, counts.get(button.dataset.filter) || 0);
-                filters.append(button);
-            }
-        } catch {
-            document.getElementById("collection-error").hidden = false;
+    const layout = document.querySelector(".library-layout");
+    const layoutButtons = layout.querySelectorAll("[data-layout-choice]");
+    function setLayout(value) {
+        layout.dataset.layout = value === "list" ? "list" : "cards";
+        for (const button of layoutButtons) {
+            button.setAttribute("aria-pressed", String(button.dataset.layoutChoice === layout.dataset.layout));
         }
     }
-    loadFilters();
+    try { setLayout(localStorage.getItem("diskdelta.favorites.layout")); } catch { setLayout("cards"); }
+    for (const button of layoutButtons) button.onclick = () => {
+        setLayout(button.dataset.layoutChoice);
+        try { localStorage.setItem("diskdelta.favorites.layout", layout.dataset.layout); } catch { /* Optional preference. */ }
+    };
 
-    form.addEventListener("click", async event => {
-        const button = event.target.closest(".move-collection");
-        if (!button) return;
-        const card = button.closest(".snapshot-card");
-        const id = card.querySelector(".snapshot-choice").value;
-        const status = document.getElementById("move-status");
-        status.textContent = "";
-        const options = destinations.map(c => ({
-            value: String(c.id), name: c.name, disabled: String(c.id) === card.dataset.collection
-        }));
-        if (!options.some(option => !option.disabled)) {
-            status.textContent = "Для переноса нужна другая коллекция. Создай её при сохранении замера.";
-            status.scrollIntoView({block: "nearest"});
-            return;
-        }
-        const target = await pickCollection(options, card.dataset.collection, "Перенести замер № " + id, "Перенести");
-        if (target === undefined) return;
-        button.disabled = true;
-        try {
-            const result = await fetch("/api/collections/change/" + id + "/" + target, {method: "POST"});
-            if (!result.ok) throw new Error();
-            const readback = await fetch("/api/snapshots", {cache: "no-store"});
-            if (!readback.ok) throw new Error();
-            const {snapshots} = await readback.json();
-            const saved = snapshots.find(s => String(s.id) === id);
-            if (String(saved?.collection_id) === target) {
-                window.location.reload();
-                return;
-            }
-            status.textContent = "Сервер ответил, но коллекция замера не изменилась.";
-        } catch {
-            status.textContent = "Не удалось подтвердить перенос. Обнови избранное и проверь коллекцию.";
-        } finally {
-            button.disabled = false;
-        }
-        status.scrollIntoView({block: "nearest"});
-    });
-
-    function refresh() {
-        // The API uses a common clock; the ISO strings retain microsecond precision.
-        const pair = cards.filter(card => card.checked).sort((a, b) =>
+    function updatePair() {
+        const choices = [...form.querySelectorAll(".snapshot-choice")];
+        const selected = choices.filter(c => c.checked).sort((a, b) =>
             a.dataset.time.localeCompare(b.dataset.time) || Number(a.value) - Number(b.value));
-        const ready = pair.length === 2;
-        form.elements.before_id.value = ready ? pair[0].value : "";
-        form.elements.after_id.value = ready ? pair[1].value : "";
-        compare.disabled = !ready;
-        clear.hidden = pair.length === 0;
-        document.getElementById("selection-hint").hidden = ready;
-        status.textContent = ready
-            ? `До: № ${pair[0].value} · После: № ${pair[1].value}`
-            : `Выбрано ${pair.length} из 2`;
-        for (const card of cards) {
-            card.disabled = ready && !card.checked;
-            const role = card.parentElement.querySelector(".selection-role");
-            role.textContent = ready && card.checked ? (card === pair[0] ? "До" : "После") : "";
+        const ready = selected.length === 2;
+        form.elements.before_id.value = ready ? selected[0].value : "";
+        form.elements.after_id.value = ready ? selected[1].value : "";
+        byId("clear").hidden = !selected.length;
+        byId("run-compare").disabled = !ready;
+        byId("selection-hint").hidden = ready;
+        byId("selection-status").textContent = ready
+            ? "До: № " + selected[0].value + " · После: № " + selected[1].value
+            : "Выбрано " + selected.length + " из 2";
+        for (const choice of choices) {
+            choice.disabled = ready && !choice.checked;
+            choice.closest("label").querySelector(".selection-role").textContent =
+                ready && choice.checked ? (choice === selected[0] ? "До" : "После") : "";
         }
+        form.querySelector(".selection-bar").hidden = !choices.length;
     }
 
-    form.addEventListener("change", refresh);
-    form.addEventListener("submit", event => {
-        refresh();
-        if (compare.disabled) event.preventDefault();
+    function render() {
+        const records = allRecords();
+        const counts = new Map();
+        for (const row of records) {
+            const key = row.dataset.collection;
+            counts.set(key, (counts.get(key) || 0) + 1);
+            row.hidden = active !== "all" && key !== active;
+        }
+        const options = [{id: "all", name: "Все замеры"}, {id: "", name: "Без коллекции"}, ...collections];
+        const focusKey = filters.contains(document.activeElement) ? document.activeElement.dataset.filter : null;
+        filters.replaceChildren();
+        for (const option of options) {
+            const key = String(option.id);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.filter = key;
+            button.className = "secondary";
+            button.setAttribute("aria-pressed", String(key === active));
+            const count = document.createElement("span");
+            count.className = "filter-count";
+            count.textContent = key === "all" ? records.length : counts.get(key) || 0;
+            button.append(document.createTextNode(option.name), count);
+            filters.append(button);
+            if (key === active) byId("active-title").textContent = option.name;
+            if (key === focusKey) button.focus();
+        }
+        for (const group of form.querySelectorAll(".folder-group")) {
+            const count = group.querySelectorAll(".record:not([hidden])").length;
+            group.hidden = !count;
+            group.style.setProperty("--card-columns", Math.min(count, 4));
+            group.querySelector(".count").textContent = count;
+        }
+        byId("collection-actions").hidden = !active || active === "all";
+        byId("collection-empty").hidden = records.some(row => !row.hidden);
+        updatePair();
+    }
+
+    function edit({title, text = "", name, apply, danger = false, submit}) {
+        byId("edit-heading").textContent = title;
+        byId("edit-text").textContent = text;
+        byId("edit-text").hidden = !text;
+        const field = editor.querySelector("input");
+        byId("edit-field").hidden = field.disabled = name === undefined;
+        field.value = name ?? "";
+        byId("edit-apply").textContent = apply;
+        byId("edit-apply").classList.toggle("destructive", danger);
+        byId("edit-error").textContent = "";
+        editAction = submit;
+        editor.showModal();
+        if (!field.disabled) field.select();
+        else editor.querySelector("[data-close]").focus();
+    }
+    editor.querySelector("form").onsubmit = async event => {
+        event.preventDefault();
+        if (editing) return;
+        const field = editor.querySelector("input");
+        field.value = field.value.trim();
+        if (!field.disabled && !field.reportValidity()) return;
+        editing = true;
+        byId("edit-apply").disabled = true;
+        editor.querySelector("[data-close]").disabled = true;
+        try {
+            await editAction(field.value);
+            editor.close();
+            render();
+        } catch (error) {
+            byId("edit-error").textContent = error.message;
+        } finally {
+            editing = false;
+            byId("edit-apply").disabled = false;
+            editor.querySelector("[data-close]").disabled = false;
+        }
+    };
+    editor.addEventListener("cancel", event => { if (editing) event.preventDefault(); });
+    for (const close of document.querySelectorAll("[data-close]")) close.onclick = () => close.closest("dialog").close();
+    filters.onclick = event => {
+        const button = event.target.closest("[data-filter]");
+        if (button) { active = button.dataset.filter; render(); }
+    };
+    const sortCollections = () => collections.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    byId("new-collection").onclick = () => edit({
+        title: "Новая коллекция", name: "", apply: "Создать",
+        submit: async name => {
+            const created = await request("/api/collections", "POST", {name});
+            collections.push(created);
+            sortCollections();
+            active = String(created.id);
+        }
     });
-    clear.addEventListener("click", () => {
-        cards.forEach(card => { card.checked = false; });
-        refresh();
-        cards.find(card => !card.closest(".snapshot-card").hidden)?.focus();
-    });
-    window.addEventListener("pageshow", event => {
-        if (event.persisted) window.location.reload();
-        else refresh();
-    });
-    refresh();
+    byId("rename-collection").onclick = () => {
+        const selected = collections.find(c => String(c.id) === active);
+        edit({title: "Переименовать коллекцию", name: selected.name, apply: "Сохранить",
+            submit: async name => {
+                const result = await request("/api/collections/rename/" + selected.id, "POST", {name});
+                selected.name = result.name;
+                sortCollections();
+            }});
+    };
+    byId("delete-collection").onclick = () => {
+        const selected = collections.find(c => String(c.id) === active);
+        edit({title: "Удалить «" + selected.name + "»?", text: "Замеры останутся в избранном без коллекции.",
+            apply: "Удалить", danger: true, submit: async () => {
+                await request("/api/collections/" + selected.id, "POST");
+                for (const row of allRecords()) if (row.dataset.collection === active) row.dataset.collection = "";
+                collections = collections.filter(c => c.id !== selected.id);
+                active = "";
+            }});
+    };
+
+    const recordId = () => record.querySelector("input").value;
+    form.onclick = event => {
+        const button = event.target.closest(".record-actions");
+        if (!button) return;
+        record = button.closest(".record");
+        byId("record-heading").textContent = "Замер № " + recordId();
+        byId("record-export").href = "/api/snapshots/export?snapshot_id=" + recordId();
+        byId("record-move").disabled = !loaded;
+        menu.showModal();
+    };
+    byId("record-export").onclick = () => menu.close();
+    byId("record-delete").onclick = () => {
+        const row = record;
+        const id = recordId();
+        menu.close();
+        edit({title: "Удалить замер № " + id + "?", text: "Он исчезнет из избранного и сравнения.",
+            apply: "Удалить", danger: true, submit: async () => {
+                await request("/api/snapshots/delete?snapshots_id=" + id, "POST");
+                row.remove();
+                status.textContent = "Замер № " + id + " удалён.";
+            }});
+    };
+    byId("record-move").onclick = async () => {
+        const row = record;
+        const id = recordId();
+        menu.close();
+        const options = [{value: "", name: "Без коллекции"}, ...collections.map(c => ({value: String(c.id), name: c.name}))];
+        const target = await pickCollection(options, row.dataset.collection, "Коллекция замера № " + id, "Сохранить");
+        if (target === undefined || target === row.dataset.collection) return;
+        const opener = row.querySelector(".record-actions");
+        opener.disabled = true;
+        try {
+            const result = await request("/api/collections/change/" + id + "/collection", "POST", {collection_id: target ? Number(target) : null});
+            row.dataset.collection = String(result.collection_id ?? "");
+            render();
+            status.textContent = "Коллекция замера № " + id + " изменена.";
+        } catch (error) { status.textContent = error.message; }
+        finally { opener.disabled = false; }
+    };
+    form.onchange = updatePair;
+    form.onsubmit = event => { updatePair(); if (byId("run-compare").disabled) event.preventDefault(); };
+    byId("clear").onclick = () => {
+        for (const choice of form.querySelectorAll(":checked")) choice.checked = false;
+        updatePair();
+    };
+    byId("import-file").onchange = async event => {
+        const input = event.target;
+        if (!input.files.length) return;
+        const data = new FormData();
+        data.append("file", input.files[0]);
+        input.disabled = true;
+        status.textContent = "Импортируем замер…";
+        try {
+            const imported = await request("/api/snapshots/import", "POST", data);
+            // Changing only the fragment keeps the old server-rendered list in the browser.
+            location.assign("/favorites?imported=" + imported.id + "#snapshot-" + imported.id);
+        } catch (error) { status.textContent = error.message; }
+        finally { input.disabled = false; input.value = ""; }
+    };
+    const importedId = new URLSearchParams(location.search).get("imported");
+    if (importedId && byId("snapshot-" + importedId)) {
+        status.textContent = "Замер № " + importedId + " импортирован в избранное.";
+        history.replaceState(null, "", "/favorites#snapshot-" + importedId);
+    }
+    const accounts = byId("accounts");
+    if (accounts) byId("accounts-open").onclick = async () => {
+        const message = accounts.querySelector("[role=status]");
+        const list = byId("user-list");
+        list.replaceChildren();
+        accounts.showModal();
+        message.textContent = "Загружаем аккаунты…";
+        try {
+            const result = await request("/api/admin/users");
+            message.textContent = "";
+            for (const user of result.users) {
+                const row = document.createElement("div");
+                const label = document.createElement("strong");
+                const state = document.createElement("small");
+                const action = document.createElement("button");
+                const self = String(user.id) === accounts.dataset.viewer;
+                label.textContent = user.username;
+                label.append(state);
+                action.className = "secondary";
+                function display() {
+                    state.textContent = (user.role === "admin" ? "Администратор" : "Пользователь") + (user.is_blocked ? " · Заблокирован" : "");
+                    action.textContent = self ? "Это ты" : user.is_blocked ? "Разблокировать" : "Заблокировать";
+                    action.disabled = self;
+                }
+                action.onclick = async () => {
+                    action.disabled = true;
+                    try {
+                        const updated = await request("/api/admin/users/" + user.id, "PATCH", {is_block: !user.is_blocked});
+                        user.is_blocked = updated.is_blocked;
+                        message.textContent = user.username + (user.is_blocked ? " заблокирован." : " разблокирован.");
+                    } catch (error) { message.textContent = error.message; }
+                    finally { display(); }
+                };
+                display();
+                row.append(label, action);
+                list.append(row);
+            }
+        } catch (error) { message.textContent = error.message; }
+    };
+    render();
+    byId("new-collection").disabled = true;
+    request("/api/collections").then(result => {
+        collections = result.collections;
+        loaded = true;
+        byId("new-collection").disabled = false;
+        render();
+    }).catch(() => { byId("collection-error").hidden = false; });
+    window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 })();

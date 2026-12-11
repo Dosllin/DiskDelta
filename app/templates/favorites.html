@@ -4,52 +4,87 @@
 {% block content %}
 <header class="page-head">
     <h1>Избранное</h1>
-    <a class="button secondary" href="{{ url_for('scan_page') }}">Выбрать папку</a>
+    <div class="actions">
+        {% if viewer.role == 'admin' %}<button type="button" class="secondary" id="accounts-open">Аккаунты</button>{% endif %}
+        <label class="picker secondary">Импорт JSON<input type="file" id="import-file" accept=".json,application/json" aria-label="Импортировать замер из JSON"></label>
+        <a class="button" href="{{ url_for('scan_page') }}">Выбрать папку</a>
+    </div>
 </header>
-<section class="collection-shelf" aria-labelledby="collections-heading">
-    <h2 id="collections-heading">Коллекции</h2>
-    <div id="collection-filters" aria-label="Фильтр по коллекции" role="group">
-        <button type="button" class="secondary" data-filter="all" aria-pressed="true">Все замеры</button>
-        <button type="button" class="secondary" data-filter="" aria-pressed="false">Без коллекции</button>
-    </div>
-    <p id="collection-error" role="status" hidden>Не удалось загрузить список коллекций.</p>
-</section>
-<form id="snapshot-selection" method="get" action="{{ url_for('compare_favorites') }}">
-    <div class="selection-bar" {% if not snapshots %}hidden{% endif %}>
-        <div>
-            <strong id="selection-status" role="status">Выбрано 0 из 2</strong>
-            <p id="selection-hint">{% if snapshots|length == 1 %}Сохрани ещё один замер для сравнения.{% else %}Выбери две карточки. Более ранний замер станет «До».{% endif %}</p>
-        </div>
-        <div class="actions">
-            <button type="button" class="secondary" id="clear" hidden>Сбросить</button>
-            <button type="submit" id="run-compare" disabled>Сравнить</button>
-        </div>
-    </div>
-    <input type="hidden" name="before_id"><input type="hidden" name="after_id">
-    <div id="folder-groups">
-    {% for folder, items in snapshots|groupby('root_name', case_sensitive=true) %}
-        <section class="folder-group" data-folder="{{ folder }}" style="--columns: {{ [items|length, 4]|min }}">
-            <h2><span class="folder-icon" aria-hidden="true"></span>{{ folder }} <span class="count" aria-label="Количество замеров">{{ items|length }}</span></h2>
-            <div class="card-grid">
-            {% for item in items %}
-                <article class="snapshot-card"{% if item.collection_id is defined %} data-collection="{{ item.collection_id if item.collection_id is not none else '' }}"{% endif %}>
-                    <label class="snapshot-content">
-                    <input type="checkbox" class="snapshot-choice" value="{{ item.id }}" data-time="{{ item.created_at.isoformat(timespec='microseconds') }}" aria-label="Выбрать {{ folder }}, замер № {{ item.id }}">
-                    <span class="card-top"><span>Замер № {{ item.id }}</span><span class="selection-role" aria-hidden="true"></span></span>
-                    <time datetime="{{ item.created_at.isoformat() }}">{{ item.created_at.strftime('%d.%m.%Y · %H:%M') }}</time>
-                    <span class="card-size">{{ size(item.total_size_bytes) }}</span>
-                    <span class="card-foot">Файлов: {{ item.file_count }}</span>
-                    </label>
-                    <button class="move-collection" type="button" aria-haspopup="dialog" disabled>Сменить коллекцию</button>
-                </article>
+<p id="work-status" role="status"></p>
+<div class="library-layout" data-layout="cards">
+    <aside class="library-nav" aria-label="Коллекции">
+        <header><h2>Коллекции</h2><button class="tool-button" id="new-collection" aria-label="Создать коллекцию" title="Создать коллекцию">＋</button></header>
+        <div id="collection-filters"></div>
+        <p id="collection-error" role="status" hidden>Не удалось загрузить коллекции. Обнови страницу.</p>
+    </aside>
+    <section class="library-body">
+        <header class="library-heading"><h2 id="active-title">Все замеры</h2>
+            <div class="view-switch" role="group" aria-label="Вид избранного">
+                <button type="button" data-layout-choice="cards" aria-pressed="true">Карточки</button>
+                <button type="button" data-layout-choice="list" aria-pressed="false">Список</button>
+            </div>
+            <div class="actions" id="collection-actions" hidden>
+                <button class="quiet-action" id="rename-collection">Переименовать</button>
+                <button class="quiet-action danger" id="delete-collection">Удалить коллекцию</button>
+            </div>
+        </header>
+        <form id="snapshot-selection" method="get" action="{{ url_for('compare_favorites') }}">
+            <div class="selection-bar" {% if not snapshots %}hidden{% endif %}>
+                <div><strong id="selection-status" role="status">Выбрано 0 из 2</strong>
+                    <p id="selection-hint">Выбери два замера для сравнения.</p></div>
+                <div class="actions">
+                    <button type="button" class="quiet-action" id="clear" hidden>Сбросить</button>
+                    <button type="submit" id="run-compare" disabled>Сравнить</button>
+                </div>
+            </div>
+            <input type="hidden" name="before_id"><input type="hidden" name="after_id">
+            <div id="folder-groups">
+            {% for folder, items in snapshots|groupby('root_name', case_sensitive=true) %}
+                <section class="folder-group" data-folder="{{ folder }}">
+                    <h2><span class="folder-icon" aria-hidden="true"></span>{{ folder }} <span class="count">{{ items|length }}</span></h2>
+                    <div class="record-list">
+                    {% for item in items %}
+                        <article class="record" id="snapshot-{{ item.id }}" data-collection="{{ item.collection_id if item.collection_id is not none else '' }}">
+                            <label class="record-label">
+                                <input type="checkbox" class="snapshot-choice" value="{{ item.id }}" data-time="{{ item.created_at.isoformat(timespec='microseconds') }}" aria-label="Выбрать {{ folder }}, замер № {{ item.id }}">
+                                <span><strong>Замер № {{ item.id }}</strong> <b class="selection-role"></b><time>{{ item.created_at.strftime('%d.%m.%Y · %H:%M') }}</time></span>
+                                <span class="record-size">{{ size(item.total_size_bytes) }}<small>Файлов: {{ item.file_count }}</small></span>
+                            </label>
+                            <button type="button" class="tool-button record-actions" aria-haspopup="dialog" aria-label="Действия с замером № {{ item.id }}" title="Действия с замером">···</button>
+                        </article>
+                    {% endfor %}
+                    </div>
+                </section>
             {% endfor %}
             </div>
-        </section>
-    {% endfor %}
+        </form>
+        <p id="collection-empty" class="empty" {% if snapshots %}hidden{% endif %}>Здесь пока нет замеров.</p>
+    </section>
+</div>
+<dialog id="record-dialog" class="collection-picker" aria-labelledby="record-heading">
+    <header><h2 id="record-heading"></h2><button class="tool-button" data-close aria-label="Закрыть">×</button></header>
+    <div class="action-list">
+        <button id="record-move">Перенести в коллекцию</button>
+        <a id="record-export" download>Скачать JSON</a>
+        <button id="record-delete" class="danger">Удалить замер</button>
     </div>
-</form>
-<p id="collection-empty" class="empty" {% if snapshots %}hidden{% endif %}>Сохранённых замеров пока нет.</p>
-<p id="move-status" role="status"></p>
-<noscript>Для выбора двух замеров включи JavaScript.</noscript>
+</dialog>
+<dialog id="edit-dialog" class="collection-picker" aria-labelledby="edit-heading">
+    <form><header><h2 id="edit-heading"></h2></header>
+        <div class="dialog-body"><p id="edit-text"></p>
+            <label id="edit-field">Название коллекции<input name="name" maxlength="20" required></label>
+            <p class="danger" id="edit-error" role="status"></p></div>
+        <footer><button type="button" class="secondary" data-close>Отмена</button><button id="edit-apply"></button></footer>
+    </form>
+</dialog>
+{% if viewer.role == 'admin' %}
+<dialog class="collection-picker account-manager" id="accounts" aria-labelledby="accounts-title" data-viewer="{{ viewer.id }}">
+    <header><h2 id="accounts-title">Аккаунты</h2><button class="tool-button" data-close aria-label="Закрыть">×</button></header>
+    <div class="dialog-body"><p role="status"></p><div id="user-list"></div></div>
+</dialog>
+{% endif %}
 {% endblock %}
-{% block scripts %}{% include "_collection_picker.html" %}<script src="{{ url_for('static', path='favorites.js') }}?v=picker-1"></script>{% endblock %}
+{% block scripts %}
+{% include "_collection_picker.html" %}
+<script src="{{ url_for('static', path='favorites.js') }}?v=layouts3"></script>
+{% endblock %}

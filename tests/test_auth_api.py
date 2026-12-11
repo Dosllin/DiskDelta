@@ -23,7 +23,7 @@ def test_registration_login_and_logout(client):
     ("POST", "/api/snapshots", {"root_name": "demo", "files": []}),
     ("GET", "/api/collections", None),
     ("POST", "/api/collections", {"name": "Demo"}),
-    ("POST", "/api/collections/change/1/1", None),
+    ("POST", "/api/collections/change/1/collection", {"collection_id": None}),
     ("POST", "/api/snapshots/delete?snapshots_id=1", None),
 ])
 def test_guest_needs_login(client, method, url, payload):

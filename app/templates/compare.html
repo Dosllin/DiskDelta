@@ -10,13 +10,13 @@
         <table class="diff" aria-label="{{ title }}">
             <thead><tr><th scope="col">Путь</th><th scope="col">Статус</th><th scope="col">Было</th><th scope="col">Стало</th><th scope="col">Разница</th></tr></thead>
             <tbody>
-            {% for row in rows %}
+            {% for row in rows|sort(attribute='delta', reverse=true) %}
                 <tr>
                     <th scope="row" class="path">{{ 'Вся папка' if row.path == '.' else row.path }}</th>
                     <td class="state {{ row.status }}">{{ labels.get(row.status, row.status) }}</td>
                     <td data-label="Было">{{ size(row.before) }}</td>
                     <td data-label="Стало">{{ size(row.after) }}</td>
-                    <td data-label="Разница" class="delta">{{ size(row.delta, true) }}</td>
+                    <td data-label="Разница" class="delta {{ 'added' if row.delta > 0 else 'deleted' if row.delta < 0 }}">{{ size(row.delta, true) }}</td>
                 </tr>
             {% endfor %}
             </tbody>
@@ -28,10 +28,17 @@
 {% block content %}
 <header class="page-head"><h1>Сравнение замеров</h1><a class="button secondary" href="{{ url_for('favorites') }}">Выбрать другие</a></header>
 {% set total = folders|selectattr('path', 'equalto', '.')|first %}
-<div class="pair">
+<div class="pair compare-pair">
     <div><small>До · № {{ before.id }}</small><strong>{{ before.root_name }}</strong>{% if total %}{{ size(total.before) }}{% endif %}</div>
     <div><small>После · № {{ after.id }}</small><strong>{{ after.root_name }}</strong>{% if total %}{{ size(total.after) }}{% endif %}</div>
+    {% if total %}<div><small>Изменение размера</small><strong class="{{ 'added' if total.delta > 0 else 'deleted' if total.delta < 0 }}">{{ size(total.delta, true) }}</strong></div>{% endif %}
 </div>
-{{ changes_table('Папки', folders) }}
-{{ changes_table('Файлы', files) }}
+{% set comparison = true %}
+{% include "_treemap.html" %}
+{{ changes_table('Изменения файлов', files) }}
+{{ changes_table('Изменения папок', folders|rejectattr('path', 'equalto', '.')|list) }}
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="map-changes" data-root="{{ after.root_name }}">{{ files|tojson }}</script>
+<script src="{{ url_for('static', path='treemap.js') }}?v=nested3"></script>
 {% endblock %}

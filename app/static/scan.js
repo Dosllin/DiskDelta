@@ -126,6 +126,7 @@ function renderFileList(result) {
 
     notice.hidden = true;
     results.hidden = false;
+    document.querySelector("[data-atlas]").dispatchEvent(new CustomEvent("scan-map", {detail: result}));
     renderPage(1);
 }
 
