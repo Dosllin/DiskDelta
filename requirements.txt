@@ -1,1 +1,4 @@
-fastapiuvicornJinja2pytesthttpx2>=2.0.0pydantic>=2,<3sqlalchemypsycopg[binary]python-dotenvpwdlib[argon2]itsdangerouspython-multipart
+-r requirements-runtime.txt
+
+httpx2==2.17.0
+pytest==9.2.0

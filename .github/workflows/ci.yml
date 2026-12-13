@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and PostgreSQL startup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run pytest in the test image
+        run: |
+          docker build --target test -t diskdelta-test .
+          docker run --rm diskdelta-test
+
+      - name: Generate temporary credentials
+        run: |
+          echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - name: Start the web app and PostgreSQL
+        run: docker compose up --build --wait --wait-timeout 120
+
+      - name: Check HTTP and database access
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8000/ > /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8000/openapi.json > /dev/null
+          docker compose exec -T db psql -U diskdelta -d diskdelta -v ON_ERROR_STOP=1 \
+            -c 'SELECT id FROM users LIMIT 0' \
+            -c 'SELECT id FROM collections LIMIT 0' \
+            -c 'SELECT id FROM snapshots LIMIT 0' \
+            -c 'SELECT id FROM snapshot_files LIMIT 0'
+
+      - name: Show logs on failure
+        if: failure() && env.SESSION_SECRET != ''
+        run: docker compose logs --no-color --tail=100
+
+      - name: Stop temporary services
+        if: always() && env.SESSION_SECRET != ''
+        run: docker compose down --volumes

@@ -55,7 +55,7 @@
 .compare-pair > div + div { border-left: 1px solid var(--line); }
 .compare-pair strong { margin: 3px 0; }
 .atlas { margin-top: 32px; --map-color: var(--accent); }
-.atlas[data-mode=loss] { --map-color: var(--danger); }
+.atlas[data-mode=loss] { --map-color: var(--loss, var(--danger)); }
 .atlas-head, .atlas-toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .atlas-head { flex-wrap: wrap; margin-bottom: 12px; }
 #results .atlas h2 { margin: 0; }
@@ -158,3 +158,5 @@
     [data-layout=cards] .record-size { font-size: 18px; }
     .atlas-foot { align-items: flex-start; }
 }
+
+.atlas[data-mode=size] :is(.atlas-tile[data-kind=file], .atlas-preview) { --map-color: var(--file-tone, var(--accent)); }

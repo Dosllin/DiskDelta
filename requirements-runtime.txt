@@ -1,0 +1,10 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+Jinja2==3.1.6
+pydantic==2.14.4
+SQLAlchemy==2.1.9
+psycopg[binary]==3.3.9
+python-dotenv==1.2.4
+pwdlib[argon2]==0.4.2
+itsdangerous==2.2.0
+python-multipart==0.0.34

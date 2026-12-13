@@ -12,13 +12,16 @@
             Содержимое файлов остаётся у вас.
         </p>
     </div>
-    <label class="picker">
-        Выбрать папку
-        <input id="folder-input" type="file" webkitdirectory multiple>
-    </label>
 </section>
-
-<p id="notice" role="status">Выберите папку, чтобы увидеть, какие файлы занимают больше всего места.</p>
+<section class="folder-drop" id="folder-drop" aria-labelledby="drop-title">
+    <svg class="drop-icon" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 13V9a2 2 0 0 1 2-2h8l4 4h11a2 2 0 0 1 2 2v3M4 14h28l-3 15H7z"/>
+        <path d="M18 17v8m-3-3 3 3 3-3"/>
+    </svg>
+    <div><h2 id="drop-title">Перетащите папку сюда</h2>
+        <p id="notice" role="status">Вложенные папки тоже попадут в замер.</p></div>
+    <label class="picker">Выбрать папку<input id="folder-input" type="file" webkitdirectory multiple></label>
+</section>
 <noscript>Для анализа включите JavaScript в браузере.</noscript>
 
 <section id="results" hidden>
@@ -77,5 +80,5 @@
 {% block scripts %}
 {% include "_collection_picker.html" %}
 <script src="{{ url_for('static', path='treemap.js') }}?v=nested3"></script>
-<script src="{{ url_for('static', path='scan.js') }}?v=workspace2"></script>
+<script src="{{ url_for('static', path='scan.js') }}?v=drop1"></script>
 {% endblock %}

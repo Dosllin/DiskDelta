@@ -1,6 +1,10 @@
 "use strict";
 
 const input = document.getElementById("folder-input");
+const dropZone = document.getElementById("folder-drop");
+const dropTitle = document.getElementById("drop-title");
+const pickerSupported = "webkitdirectory" in input;
+let readingFolder = false;
 const notice = document.getElementById("notice");
 const results = document.getElementById("results");
 const rows = document.getElementById("file-rows");
@@ -124,7 +128,6 @@ function renderFileList(result) {
     document.getElementById("exact-size").textContent =
         total >= 1024 ? number.format(total) + " Б" : "";
 
-    notice.hidden = true;
     results.hidden = false;
     document.querySelector("[data-atlas]").dispatchEvent(new CustomEvent("scan-map", {detail: result}));
     renderPage(1);
@@ -132,7 +135,7 @@ function renderFileList(result) {
 
 function updateStar() {
     star.querySelector("span").textContent = saved ? "Сохранено" : saving ? "Сохраняем…" : "Сохранить замер";
-    star.disabled = saving || saved || loadingCollections;
+    star.disabled = readingFolder || saving || saved || loadingCollections;
     collectionSelect.disabled = star.disabled;
     collectionName.disabled = star.disabled;
     star.classList.toggle("is-saved", saved);
@@ -142,27 +145,117 @@ function updateStar() {
     favoriteLink.hidden = !saved;
 }
 
-input.addEventListener("change", () => {
-    if (!input.files.length) return;
-    currentSnapshot = collectFiles(input.files);
-    renderFileList(currentSnapshot);
+function displaySnapshot(snapshot) {
+    currentSnapshot = snapshot;
+    renderFileList(snapshot);
     saved = false;
     awaitingLogin = false;
     saveStatus.textContent = "";
+    notice.textContent = files.length ? "Можно перетащить другую папку для нового замера." : "В папке нет файлов. Размер замера — 0 Б.";
     updateStar();
+}
+
+input.addEventListener("change", () => {
+    if (!input.files.length || saving || readingFolder) return;
+    displaySnapshot(collectFiles(input.files));
     input.value = "";
+});
+
+async function readDroppedFolder(root) {
+    const entries = [];
+    const folders = [{directory: root, prefix: ""}];
+    while (folders.length) {
+        const {directory, prefix} = folders.pop();
+        const reader = directory.createReader();
+        while (true) {
+            const batch = await new Promise((ok, fail) => reader.readEntries(ok, fail));
+            if (!batch.length) break;
+            const leaves = [];
+            for (const child of batch) {
+                if (child.isDirectory) folders.push({directory: child, prefix: prefix + child.name + "/"});
+                else leaves.push(child);
+            }
+            for (let i = 0; i < leaves.length; i += 32) {
+                const part = await Promise.all(leaves.slice(i, i + 32).map(async child => {
+                    const file = await new Promise((ok, fail) => child.file(ok, fail));
+                    return {path: prefix + child.name, size_bytes: file.size};
+                }));
+                entries.push(...part);
+            }
+            notice.textContent = "Читаем «" + root.name + "» · файлов: " + number.format(entries.length);
+        }
+    }
+    return {root_name: root.name, files: entries};
+}
+
+const isFileDrag = event => Array.from(event.dataTransfer?.types || []).includes("Files");
+function highlightDrop(active) {
+    dropZone.classList.toggle("is-over", active);
+    dropTitle.textContent = active ? "Отпустите папку для анализа" : "Перетащите папку сюда";
+}
+dropZone.addEventListener("dragover", event => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = saving || readingFolder ? "none" : "copy";
+    if (!saving && !readingFolder && !dropZone.classList.contains("is-over")) highlightDrop(true);
+});
+dropZone.addEventListener("dragleave", event => {
+    if (!dropZone.contains(event.relatedTarget)) highlightDrop(false);
+});
+// Keep an accidental drop outside the target from opening the file over the current scan.
+for (const name of ["dragover", "drop"]) {
+    window.addEventListener(name, event => {
+        if (isFileDrag(event)) {
+            event.preventDefault();
+            if (!dropZone.contains(event.target)) event.dataTransfer.dropEffect = "none";
+        }
+    });
+}
+dropZone.addEventListener("drop", async event => {
+    event.preventDefault();
+    highlightDrop(false);
+    if (saving || readingFolder) return;
+    const items = Array.from(event.dataTransfer.items || []).filter(item => item.kind === "file");
+    if (items.length !== 1) {
+        notice.textContent = "Перетащите одну папку целиком.";
+        return;
+    }
+    const item = items[0];
+    const getEntry = item.getAsEntry || item.webkitGetAsEntry;
+    if (!getEntry) {
+        notice.textContent = "Этот браузер не поддерживает перенос папок. Используйте кнопку выбора.";
+        return;
+    }
+    const directory = getEntry.call(item);
+    if (!directory?.isDirectory) {
+        notice.textContent = "Для замера нужна папка. Перетащите её целиком.";
+        return;
+    }
+    readingFolder = true;
+    input.disabled = true;
+    updateStar();
+    notice.textContent = "Читаем «" + directory.name + "»…";
+    try {
+        displaySnapshot(await readDroppedFolder(directory));
+    } catch {
+        notice.textContent = "Не удалось прочитать папку полностью. Проверьте доступ к файлам и выберите папку ещё раз.";
+    } finally {
+        readingFolder = false;
+        input.disabled = !pickerSupported;
+        updateStar();
+    }
 });
 
 prev.addEventListener("click", () => renderPage(currentPage - 1));
 next.addEventListener("click", () => renderPage(currentPage + 1));
 
-if (!("webkitdirectory" in input)) {
+if (!pickerSupported) {
     input.disabled = true;
     notice.textContent = "Этот браузер не поддерживает выбор папки.";
 }
 
 async function saveSnapshot() {
-    if (!currentSnapshot || saving || saved || loadingCollections) return;
+    if (!currentSnapshot || readingFolder || saving || saved || loadingCollections) return;
     if (collectionSelect.value === "new") {
         collectionName.value = collectionName.value.trim();
         if (!collectionName.reportValidity()) return;
@@ -217,7 +310,7 @@ async function saveSnapshot() {
         saveStatus.textContent = "Ответ не получен. Перед повтором проверь избранное.";
     } finally {
         saving = false;
-        input.disabled = false;
+        input.disabled = !pickerSupported;
         updateStar();
     }
 }

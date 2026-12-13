@@ -3,16 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='diskdelta.svg') }}">
     <title>{% block title %}DiskDelta{% endblock %}</title>
     <script src="{{ url_for('static', path='theme.js') }}?v=2f89c89e1211"></script>
-    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=workspace2">
-    <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}?v=layouts3">
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=mandarin1">
+    <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}?v=mandarin1">
     {% block head %}{% endblock %}
 </head>
 <body>
     <header class="mast">
         <div class="mast-inner">
-            <a class="brand" href="{{ url_for('scan_page') }}"><span class="brand-mark" aria-hidden="true">Δ</span>DiskDelta</a>
+            <a class="brand" href="{{ url_for('scan_page') }}"><span class="brand-mark" aria-hidden="true"></span>DiskDelta</a>
             <nav aria-label="Основная навигация">
                 <a href="{{ url_for('scan_page') }}" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Обзор</a>
                 <a id="favorites-link" href="{{ url_for('favorites') if request.session.get('user_id') else url_for('login_page') }}" {% if request.url.path.startswith('/favorites') %}aria-current="page"{% endif %}>Избранное</a>
