@@ -2,6 +2,7 @@
     const panel = document.querySelector("[data-atlas]");
     if (!panel) return;
     const plot = panel.querySelector(".atlas-plot");
+    const body = panel.querySelector(".atlas-body");
     const items = panel.querySelector(".atlas-items");
     const crumbs = panel.querySelector(".atlas-crumbs");
     const detail = panel.querySelector(".atlas-detail");
@@ -16,6 +17,7 @@
     const comparison = document.getElementById("map-changes");
     const units = ["Б", "КиБ", "МиБ", "ГиБ", "ТиБ", "ПиБ", "ЭиБ"];
     const number = new Intl.NumberFormat("ru", {maximumFractionDigits: 2});
+    const percent = new Intl.NumberFormat("ru", {style: "percent", maximumFractionDigits: 1});
     const pageSize = 24;
     let mode = comparison ? "gain" : "size";
     let root;
@@ -57,22 +59,30 @@
         openFolder(root);
     }
     function openFolder(node, navigate = false) {
+        const changed = folder !== node || page !== 0;
         folder = node;
         page = 0;
         selected = null;
+        items.scrollTop = 0;
         render();
         if (navigate) {
             crumbs.lastElementChild?.focus({preventScroll: true});
-            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                plot.animate([{opacity: 0.45}, {opacity: 1}], {duration: 160});
-            }
+            if (changed) reveal();
+        }
+    }
+    function reveal() {
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            body.animate([{opacity: 0.25}, {opacity: 1}], {duration: 190, easing: "ease-out"});
         }
     }
     function pick(node) {
         if (node.children) { openFolder(node, true); return; }
         selected = node;
-        detail.textContent = node.name + " · " + measure(node);
+        detail.textContent = describe(node);
         for (const el of panel.querySelectorAll("[data-leaf]")) el.setAttribute("aria-pressed", String(el.dataset.leaf === node.name));
+    }
+    function describe(node) {
+        return node.name + " · " + measure(node) + " · " + percent.format(node.weight / folder.weight);
     }
     function element(tag, value) {
         const node = document.createElement(tag);
@@ -181,24 +191,29 @@
         if (page) {
             const back = element("button", "← Предыдущие блоки");
             back.type = "button";
-            back.onclick = () => { page--; render(); };
+            back.onclick = () => showPage(page - 1);
             crumbs.append(back);
         }
         panel.querySelector(".atlas-total").textContent = measure(folder);
         panel.querySelector(".atlas-index h3").textContent = mode === "size" ? "По размеру" : mode === "gain" ? "По приросту" : "По убыли";
         plot.replaceChildren();
         items.replaceChildren();
-        detail.textContent = selected ? selected.name + " · " + measure(selected) : "Выбери папку, чтобы посмотреть её содержимое.";
+        const hint = visible.some(node => node.children)
+            ? "Нажмите на папку, чтобы открыть её."
+            : "Выберите файл, чтобы увидеть его долю в папке.";
+        detail.textContent = selected ? describe(selected) : hint;
         if (!visible.length) {
             plot.append(element("p", mode === "gain" ? "Ни один файл не вырос." : mode === "loss" ? "Ни один файл не уменьшился." : "Все файлы имеют нулевой размер."));
             detail.textContent = "";
             return;
         }
         const rects = rectangles(visible, plot.clientWidth, plot.clientHeight);
+        // The last tile can group enough small files to outweigh the first.
+        const largest = Math.max(visible[0].weight, visible.at(-1).weight);
         for (const [i, rect] of rects.entries()) {
             const {node, width, height} = rect;
             const choose = () => {
-                if (node.more) { page++; selected = null; render(); crumbs.lastElementChild?.focus(); }
+                if (node.more) showPage(page + 1);
                 else pick(node);
             };
             for (const container of [plot, items]) {
@@ -206,7 +221,7 @@
                 button.type = "button";
                 button.onclick = choose;
                 button.dataset.kind = kind(node);
-                button.title = (node.children ? "Открыть папку " : node.more ? "" : "Файл ") + node.name + " · " + measure(node);
+                button.title = (node.children ? "Открыть папку " : node.more ? "" : "Файл ") + describe(node);
                 button.setAttribute("aria-label", button.title);
                 if (!node.children && !node.more) {
                     button.dataset.leaf = node.name;
@@ -218,8 +233,10 @@
                     button.className = "atlas-tile";
                     place(button, rect);
                     button.style.setProperty("--shade", [35, 18, 30, 12, 24][i % 5] + "%");
-                    label.hidden = width < 30 || height < 23;
-                    amount.hidden = label.hidden || height < 46 || width < 60;
+                    label.hidden = width < 42 || height < 28;
+                    amount.hidden = label.hidden || height < 50 || width < 70;
+                } else {
+                    button.style.setProperty("--relative-size", (100 * node.weight / largest) + "%");
                 }
                 button.append(label, amount);
                 container.append(button);
@@ -227,11 +244,22 @@
             }
         }
     }
+    function showPage(index) {
+        page = index;
+        selected = null;
+        items.scrollTop = 0;
+        render();
+        reveal();
+        crumbs.lastElementChild?.focus({preventScroll: true});
+    }
+
     panel.querySelectorAll("[data-mode]").forEach(button => button.onclick = () => {
+        if (mode === button.dataset.mode) return;
         mode = button.dataset.mode;
         panel.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
         panel.querySelector(".atlas-caption").textContent = mode === "gain" ? "Площадь блока — суммарный прирост файлов." : "Площадь блока — суммарное уменьшение файлов.";
         build();
+        reveal();
     });
     function update(name, data) {
         rootName = name;

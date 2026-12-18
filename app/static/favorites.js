@@ -22,7 +22,7 @@
         }
         const response = await fetch(url, options);
         if (!response.ok) {
-            const messages = {401: "Войди в аккаунт.", 403: "Доступ запрещён.", 404: "Запись недоступна. Обнови страницу.", 422: "Проверь формат и содержимое данных."};
+            const messages = {401: "Войдите в аккаунт.", 403: "Доступ запрещён.", 404: "Запись недоступна. Обновите страницу.", 422: "Проверьте формат и содержимое данных."};
             throw new Error(messages[response.status] || "Сервер не смог выполнить запрос.");
         }
         return response.json();
@@ -191,7 +191,7 @@
             apply: "Удалить", danger: true, submit: async () => {
                 await request("/api/snapshots/delete?snapshots_id=" + id, "POST");
                 row.remove();
-                status.textContent = "Замер № " + id + " удалён.";
+                showStatus(status, "Замер № " + id + " удалён.");
             }});
     };
     byId("record-move").onclick = async () => {
@@ -207,8 +207,8 @@
             const result = await request("/api/collections/change/" + id + "/collection", "POST", {collection_id: target ? Number(target) : null});
             row.dataset.collection = String(result.collection_id ?? "");
             render();
-            status.textContent = "Коллекция замера № " + id + " изменена.";
-        } catch (error) { status.textContent = error.message; }
+            showStatus(status, "Коллекция замера № " + id + " изменена.");
+        } catch (error) { showStatus(status, error.message, true); }
         finally { opener.disabled = false; }
     };
     form.onchange = updatePair;
@@ -223,17 +223,17 @@
         const data = new FormData();
         data.append("file", input.files[0]);
         input.disabled = true;
-        status.textContent = "Импортируем замер…";
+        showStatus(status, "Импортируем замер…");
         try {
             const imported = await request("/api/snapshots/import", "POST", data);
             // Changing only the fragment keeps the old server-rendered list in the browser.
             location.assign("/favorites?imported=" + imported.id + "#snapshot-" + imported.id);
-        } catch (error) { status.textContent = error.message; }
+        } catch (error) { showStatus(status, error.message, true); }
         finally { input.disabled = false; input.value = ""; }
     };
     const importedId = new URLSearchParams(location.search).get("imported");
     if (importedId && byId("snapshot-" + importedId)) {
-        status.textContent = "Замер № " + importedId + " импортирован в избранное.";
+        showStatus(status, "Замер № " + importedId + " импортирован в избранное.");
         history.replaceState(null, "", "/favorites#snapshot-" + importedId);
     }
     const accounts = byId("accounts");
@@ -242,10 +242,10 @@
         const list = byId("user-list");
         list.replaceChildren();
         accounts.showModal();
-        message.textContent = "Загружаем аккаунты…";
+        showStatus(message, "Загружаем аккаунты…");
         try {
             const result = await request("/api/admin/users");
-            message.textContent = "";
+            showStatus(message, "");
             for (const user of result.users) {
                 const row = document.createElement("div");
                 const label = document.createElement("strong");
@@ -256,8 +256,9 @@
                 label.append(state);
                 action.className = "secondary";
                 function display() {
+                    row.dataset.blocked = String(user.is_blocked);
                     state.textContent = (user.role === "admin" ? "Администратор" : "Пользователь") + (user.is_blocked ? " · Заблокирован" : "");
-                    action.textContent = self ? "Это ты" : user.is_blocked ? "Разблокировать" : "Заблокировать";
+                    action.textContent = self ? "Ваш аккаунт" : user.is_blocked ? "Разблокировать" : "Заблокировать";
                     action.disabled = self;
                 }
                 action.onclick = async () => {
@@ -265,15 +266,15 @@
                     try {
                         const updated = await request("/api/admin/users/" + user.id, "PATCH", {is_block: !user.is_blocked});
                         user.is_blocked = updated.is_blocked;
-                        message.textContent = user.username + (user.is_blocked ? " заблокирован." : " разблокирован.");
-                    } catch (error) { message.textContent = error.message; }
+                        showStatus(message, user.username + (user.is_blocked ? " заблокирован." : " разблокирован."));
+                    } catch (error) { showStatus(message, error.message, true); }
                     finally { display(); }
                 };
                 display();
                 row.append(label, action);
                 list.append(row);
             }
-        } catch (error) { message.textContent = error.message; }
+        } catch (error) { showStatus(message, error.message, true); }
     };
     render();
     byId("new-collection").disabled = true;

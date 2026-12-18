@@ -1,30 +1,50 @@
-.dd-account, .dd-dialog, .dd-login-page {
-  --dd-edge: color-mix(in srgb, currentColor 28%, transparent);
+.dd-account, .dd-member { display: inline-flex; align-items: center; gap: 12px; }
+.dd-member form { margin: 0; }
+.dd-name { max-width: min(18ch, 18vw); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.dd-quiet {
+    background: var(--surface);
+    color: var(--ink);
+    padding: 6px 12px;
+    min-height: 36px;
+    border-color: var(--line);
 }
-.dd-account, .dd-member {display: inline-flex; align-items: center; gap: .55rem;}
-.dd-member form {margin: 0;}
-.dd-account [hidden] {display: none !important;}
-.dd-name {max-width: 20ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 650;}
-.dd-account .dd-quiet, .dd-dialog .dd-close, .dd-auth .dd-switch {
-  color: inherit; background: transparent; font: inherit; cursor: pointer;
-  min-height: 0; border: 0; box-shadow: none; line-height: 1.3;
+.dd-quiet:hover { background: var(--subtle); border-color: var(--edge); }
+.dd-dialog, .dd-login-page {
+    width: min(400px, 100%);
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
 }
-.dd-account .dd-quiet {padding: .4rem .65rem; border: 1px solid var(--dd-edge); border-radius: .45rem;}
-.dd-account .dd-logout {font-size: .86rem;}
-.dd-account .dd-quiet:hover, .dd-dialog .dd-close:hover {background: color-mix(in srgb, currentColor 9%, transparent);}
-.dd-dialog, .dd-login-page {box-sizing: border-box; width: min(25rem, calc(100% - 2rem)); border-radius: 1rem; padding: 1.65rem; border: 1px solid var(--dd-edge);}
-.dd-dialog:not([open]) {display: none;}
-.dd-dialog {margin: auto; background: var(--surface); color: var(--ink); max-height: 90dvh; overflow-y: auto;}
-.dd-dialog::backdrop {background: rgb(9 17 14 / 58%);}
-.dd-login-page {margin: clamp(2rem, 8vh, 5rem) auto;}
-.dd-dialog .dd-close {position: absolute; inset: .7rem .7rem auto auto; padding: .2rem .55rem; font-size: 1.45rem; border-radius: .45rem;}
-.dd-auth {display: grid; gap: .95rem; margin: 0; text-align: left;}
-.dd-auth h2 {margin: 0 1.6rem .45rem 0; font-size: 1.5rem;}
-.dd-auth label {display: grid; gap: .35rem; font-size: .95rem;}
-.dd-auth input {box-sizing: border-box; width: 100%; color: inherit; font: inherit; background: transparent; padding: .65rem .75rem; border: 1px solid var(--dd-edge); border-radius: .45rem;}
-.dd-auth .dd-submit {background: var(--accent); border: 1px solid var(--accent); border-radius: .55rem; color: var(--on-accent); font: inherit; font-weight: 650; padding: .7rem; cursor: pointer;}
-.dd-auth .dd-switch {justify-self: center; text-decoration: underline; text-underline-offset: .22em; padding: .35rem;}
-.dd-message {margin: 0; font-size: .92rem; color: inherit;}
-.dd-message:empty {display: none;}
-.dd-auth :disabled {opacity: .65; cursor: wait;}
-:is(.dd-account, .dd-auth, .dd-dialog) :focus-visible {outline: 2px solid currentColor; outline-offset: 3px;}
+.dd-dialog { margin: auto; width: min(400px, calc(100% - 32px)); max-height: 90dvh; overflow-y: auto; }
+.dd-login-page { margin: clamp(24px, 8vh, 80px) auto; }
+.dd-login-page h1 { margin-bottom: 16px; font-size: 24px; }
+.dd-close {
+    position: absolute;
+    inset: 12px 12px auto auto;
+    min-height: 32px;
+    width: 32px;
+    padding: 0;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--muted);
+    background: transparent;
+}
+.dd-close:hover { background: var(--subtle); color: var(--ink); }
+.dd-auth { display: grid; gap: 16px; margin: 0; text-align: left; }
+.dd-auth h2 { margin: 0 24px 4px 0; font-size: 23px; }
+.dd-auth label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+.dd-auth input { width: 100%; min-height: 42px; }
+.dd-submit { margin-top: 4px; }
+.dd-switch { justify-self: center; background: transparent; color: var(--accent); min-height: 32px; padding: 4px 8px; }
+.dd-switch:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dd-message { font-size: 14px; color: var(--danger); }
+.dd-message:empty { display: none; }
+.dd-auth :disabled { cursor: wait; }
+@media (max-width: 580px) {
+    .dd-name { display: none; }
+    .dd-quiet { font-size: 13px; padding-inline: 8px; }
+    .dd-dialog, .dd-login-page { padding: 20px; }
+    .dd-auth input { font-size: 16px; }
+}

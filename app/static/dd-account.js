@@ -51,17 +51,18 @@
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(credentials)
     });
-    if (response.status === 409) throw new Error("Этот логин уже занят. Выбери другой или войди.");
-    if (response.status === 401) throw new Error("Проверь логин и пароль.");
+    if (response.status === 409) throw new Error("Этот логин уже занят. Выберите другой или войдите.");
+    if (response.status === 401) throw new Error("Проверьте логин и пароль.");
+    if (response.status === 403) throw new Error("Аккаунт заблокирован.");
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       if (typeof body.detail === "string") throw new Error(body.detail);
       if (response.status === 422 && Array.isArray(body.detail)) {
         const issue = body.detail[0];
         const label = issue?.loc?.includes("password") ? "Пароль" : "Логин";
-        throw new Error(label + " — " + (issue?.msg || "проверь значение."));
+        throw new Error(label + " — " + (issue?.msg || "проверьте значение."));
       }
-      throw new Error("Сервер не смог выполнить запрос. Попробуй ещё раз.");
+      throw new Error("Сервер не смог выполнить запрос. Попробуйте ещё раз.");
     }
     if (action === "login") return response.json();
   }
@@ -103,7 +104,7 @@
         if (dialog.open) dialog.close();
         if (form === pageForm) window.location.assign("/favorites");
       } catch (error) {
-        const reason = error instanceof TypeError ? "Проверь соединение и повтори попытку." : error.message;
+        const reason = error instanceof TypeError ? "Проверьте соединение и повторите попытку." : error.message;
         message.textContent = (created ? "Аккаунт создан. Осталось войти. " : "") + reason;
       } finally {
         submit.disabled = toggle.disabled = false;

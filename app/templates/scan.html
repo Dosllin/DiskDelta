@@ -6,11 +6,7 @@
 <section class="intro">
     <div>
         <h1>Анализ папки</h1>
-        <p>
-            Просмотр работает на вашем устройстве. При сравнении на сервер
-            отправляются имена папок, относительные пути и размеры файлов.
-            Содержимое файлов остаётся у вас.
-        </p>
+        <p>Сканирование проходит на вашем устройстве. При сохранении на сервер уходят только название папки, пути и размеры файлов.</p>
     </div>
 </section>
 <section class="folder-drop" id="folder-drop" aria-labelledby="drop-title">
@@ -25,32 +21,35 @@
 <noscript>Для анализа включите JavaScript в браузере.</noscript>
 
 <section id="results" hidden>
-    <div class="summary" aria-live="polite">
-        <div>
-            <small>Папка</small>
-            <div class="folder-heading">
+    <div class="scan-overview">
+        <div class="summary" aria-live="polite">
+            <div>
+                <small>Папка</small>
                 <h2 id="folder-name"></h2>
             </div>
+            <div><small>Файлов</small><strong id="file-count"></strong></div>
+            <div>
+                <small>Общий размер</small>
+                <strong id="total-size"></strong>
+                <small id="exact-size"></small>
+            </div>
         </div>
-        <div><small>Файлов</small><strong id="file-count"></strong></div>
-        <div>
-            <small>Общий размер</small>
-            <strong id="total-size"></strong>
-            <small id="exact-size"></small>
-        </div>
-    </div>
-    <div class="snapshot-destination">
-                <div id="collection-fields" hidden>
-                    <label for="snapshot-collection">Коллекция</label>
-                    <button class="secondary destination-button" type="button" id="snapshot-collection" value="" aria-haspopup="dialog"><span>Без коллекции</span><span aria-hidden="true">⌄</span></button>
-                    <input id="collection-name" aria-label="Название новой коллекции" placeholder="Название коллекции" maxlength="20" required hidden>
-                </div>
-                <button id="remember" type="button">
-                    <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 2h10v14l-5-3-5 3z"/>
-                    </svg>
-                    <span>Сохранить замер</span>
+        <div class="snapshot-destination">
+            <div id="collection-fields" hidden>
+                <label for="snapshot-collection">Коллекция</label>
+                <button class="secondary destination-button" type="button" id="snapshot-collection" value="" aria-haspopup="dialog">
+                    <span>Без коллекции</span>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
                 </button>
+                <input id="collection-name" aria-label="Название новой коллекции" placeholder="Название коллекции" maxlength="20" required hidden>
+            </div>
+            <button id="remember" type="button">
+                <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 2h10v14l-5-3-5 3z"/>
+                </svg>
+                <span>Сохранить замер</span>
+            </button>
+        </div>
     </div>
     <div class="save-feedback">
         <p id="save-status" role="status"></p>
@@ -79,6 +78,6 @@
 
 {% block scripts %}
 {% include "_collection_picker.html" %}
-<script src="{{ url_for('static', path='treemap.js') }}?v=nested3"></script>
-<script src="{{ url_for('static', path='scan.js') }}?v=drop1"></script>
+<script src="{{ url_for('static', path='treemap.js') }}?v=berry1"></script>
+<script src="{{ url_for('static', path='scan.js') }}?v=berry1"></script>
 {% endblock %}

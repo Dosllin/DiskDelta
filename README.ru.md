@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/static/diskdelta.svg" width="56" height="56" alt="">
+  <img src="docs/images/diskdelta.svg" width="56" height="56" alt="">
 </p>
 <h1 align="center">DiskDelta</h1>
 <p align="center">Сравните два замера папки и узнайте, какие файлы выросли, что исчезло и сколько места освободилось.</p>
@@ -12,7 +12,10 @@
 
 <p align="center"><sub>Python 3.14 · FastAPI · PostgreSQL 18 · Docker Compose · <a href=".github/workflows/ci.yml">CI</a></sub></p>
 
-![Папка Studio выросла на 200 МиБ. На карте видны 800 МиБ прироста, из них 320 МиБ в Renders.](docs/images/compare.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/compare-light.png">
+  <img src="docs/images/compare.png" alt="Папка Studio выросла на 200 МиБ. На карте видны 800 МиБ прироста, из них 320 МиБ в Renders.">
+</picture>
 
 **Почему на карте +800 МиБ, если папка выросла всего на 200 МиБ?** В проекте Studio появились новые видео и выросли файлы рендеров. За это же время автор удалил два архива и черновую аудиодорожку, а ещё сжал превью. Так освободилось 600 МиБ.
 
@@ -51,14 +54,20 @@ docker compose down
 3. Когда содержимое папки изменится, отсканируйте её ещё раз и сохраните второй замер.
 4. В **«Избранном»** отметьте два замера и нажмите **«Сравнить»**. Более ранний замер автоматически станет исходным.
 
-![Сканирование папки Studio, переход в Renders, сохранение в коллекцию и сравнение с прошлым замером](docs/images/demo.gif)
+![Сканирование Studio, переход в Renders, сохранение замера и сравнение в тёмной и светлой темах](docs/images/demo.gif)
 
 <details>
 <summary>Посмотреть карту размеров и избранное в полном разрешении</summary>
 
-![Карта размеров Studio с миниатюрами вложенных папок](docs/images/sizes.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/sizes-light.png">
+  <img src="docs/images/sizes.png" alt="Карта размеров Studio с миниатюрами вложенных папок">
+</picture>
 
-![Два замера Studio выбраны для сравнения в избранном](docs/images/library.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/library-light.png">
+  <img src="docs/images/library.png" alt="Два замера Studio выбраны для сравнения в избранном">
+</picture>
 
 </details>
 

@@ -3,11 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='diskdelta.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='diskdelta.svg') }}?v=berry1">
     <title>{% block title %}DiskDelta{% endblock %}</title>
-    <script src="{{ url_for('static', path='theme.js') }}?v=2f89c89e1211"></script>
-    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=mandarin1">
-    <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}?v=mandarin1">
+    <script src="{{ url_for('static', path='theme.js') }}?v=berry1"></script>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=berry1">
+    <link rel="stylesheet" href="{{ url_for('static', path='workspace.css') }}?v=berry1">
+    <link rel="stylesheet" href="{{ url_for('static', path='dd-account.css') }}?v=berry1">
     {% block head %}{% endblock %}
 </head>
 <body>
@@ -19,17 +20,23 @@
                 <a id="favorites-link" href="{{ url_for('favorites') if request.session.get('user_id') else url_for('login_page') }}" {% if request.url.path.startswith('/favorites') %}aria-current="page"{% endif %}>Избранное</a>
             </nav>
             <div class="tools">
-                <label for="theme">Тема</label>
-                <select id="theme" aria-label="Тема оформления">
-                    <option value="system">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option>
-                </select>
+                <div id="theme" class="theme-switch" role="group" aria-label="Тема оформления">
+                    <button type="button" value="light" title="Светлая тема" aria-label="Светлая тема">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+                    </button>
+                    <button type="button" value="dark" title="Тёмная тема" aria-label="Тёмная тема">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+                    </button>
+                    <button type="button" value="system" title="Как в системе" aria-label="Системная тема">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></svg>
+                    </button>
+                </div>
                 {% include "_account_controls.html" %}
             </div>
         </div>
     </header>
     <main>{% block content %}{% endblock %}</main>
-    {% if request.url.path != '/login' %}
-    {% endif %}
+    <script src="{{ url_for('static', path='status.js') }}?v=berry1"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

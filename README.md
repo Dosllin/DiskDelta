@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/static/diskdelta.svg" width="56" height="56" alt="">
+  <img src="docs/images/diskdelta.svg" width="56" height="56" alt="">
 </p>
 <h1 align="center">DiskDelta</h1>
 <p align="center">See which files grew, which disappeared, and how much space you gained or lost between two folder scans.</p>
@@ -12,7 +12,10 @@
 
 <p align="center"><sub>Python 3.14 · FastAPI · PostgreSQL 18 · Docker Compose · <a href=".github/workflows/ci.yml">CI</a></sub></p>
 
-![Studio grew by 200 MiB overall. The growth map shows 800 MiB of new data, including 320 MiB in Renders.](docs/images/compare.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/compare-light.png">
+  <img src="docs/images/compare.png" alt="Studio grew by 200 MiB overall. The growth map shows 800 MiB of new data, including 320 MiB in Renders.">
+</picture>
 
 **Why does the map show +800 MiB when the folder grew by just 200 MiB?** In this video project, new footage and larger renders accounted for much of the growth. Meanwhile, deleting two archives and an audio draft and shrinking a preview freed 600 MiB.
 
@@ -51,14 +54,20 @@ docker compose down
 3. After the folder changes, scan it again and save another snapshot.
 4. In **Избранное** (Favorites), select two snapshots and click **Сравнить**. DiskDelta puts the older snapshot first.
 
-![A demo folder is scanned, explored, saved and compared with an earlier snapshot](docs/images/demo.gif)
+![Scanning Studio, opening Renders, saving a snapshot and comparing changes in dark and light mode](docs/images/demo.gif)
 
 <details>
 <summary>Open the size map and snapshot library at full resolution</summary>
 
-![Studio size map with nested previews of renders, footage and audio](docs/images/sizes.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/sizes-light.png">
+  <img src="docs/images/sizes.png" alt="Studio size map with nested previews of renders, footage and audio">
+</picture>
 
-![Two Studio snapshots selected in Favorites](docs/images/library.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/library-light.png">
+  <img src="docs/images/library.png" alt="Two Studio snapshots selected in Favorites">
+</picture>
 
 </details>
 

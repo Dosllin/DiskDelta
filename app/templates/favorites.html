@@ -15,7 +15,7 @@
     <aside class="library-nav" aria-label="Коллекции">
         <header><h2>Коллекции</h2><button class="tool-button" id="new-collection" aria-label="Создать коллекцию" title="Создать коллекцию">＋</button></header>
         <div id="collection-filters"></div>
-        <p id="collection-error" role="status" hidden>Не удалось загрузить коллекции. Обнови страницу.</p>
+        <p id="collection-error" role="status" hidden>Не удалось загрузить коллекции. Обновите страницу.</p>
     </aside>
     <section class="library-body">
         <header class="library-heading"><h2 id="active-title">Все замеры</h2>
@@ -31,7 +31,7 @@
         <form id="snapshot-selection" method="get" action="{{ url_for('compare_favorites') }}">
             <div class="selection-bar" {% if not snapshots %}hidden{% endif %}>
                 <div><strong id="selection-status" role="status">Выбрано 0 из 2</strong>
-                    <p id="selection-hint">Выбери два замера для сравнения.</p></div>
+                    <p id="selection-hint">Выберите два замера для сравнения.</p></div>
                 <div class="actions">
                     <button type="button" class="quiet-action" id="clear" hidden>Сбросить</button>
                     <button type="submit" id="run-compare" disabled>Сравнить</button>
@@ -86,5 +86,5 @@
 {% endblock %}
 {% block scripts %}
 {% include "_collection_picker.html" %}
-<script src="{{ url_for('static', path='favorites.js') }}?v=layouts3"></script>
+<script src="{{ url_for('static', path='favorites.js') }}?v=berry1"></script>
 {% endblock %}

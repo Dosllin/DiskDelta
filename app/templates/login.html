@@ -3,7 +3,7 @@
 {% block content %}
 <section class="dd-login-page">
   {% if request.session.get('user_id') %}
-    <h1>Ты уже вошёл в аккаунт</h1>
+    <h1>Вы уже вошли в аккаунт</h1>
     <a href="/favorites">Открыть избранное</a>
   {% else %}
     {% include "_dd_auth_fields.html" %}

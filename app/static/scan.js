@@ -52,7 +52,7 @@ async function loadCollections() {
         const { collections } = await response.json();
         destinations = collections;
     } catch {
-        saveStatus.textContent = "Не удалось загрузить коллекции. Можно сохранить без коллекции или обновить страницу.";
+        showStatus(saveStatus, "Не удалось загрузить коллекции. Можно сохранить без коллекции или обновить страницу.", true);
     } finally {
         loadingCollections = false;
         updateStar();
@@ -150,8 +150,8 @@ function displaySnapshot(snapshot) {
     renderFileList(snapshot);
     saved = false;
     awaitingLogin = false;
-    saveStatus.textContent = "";
-    notice.textContent = files.length ? "Можно перетащить другую папку для нового замера." : "В папке нет файлов. Размер замера — 0 Б.";
+    showStatus(saveStatus, "");
+    showStatus(notice, files.length ? "Для нового замера перетащите другую папку или выберите её вручную." : "В папке нет файлов. Размер замера — 0 Б.");
     updateStar();
 }
 
@@ -182,7 +182,7 @@ async function readDroppedFolder(root) {
                 }));
                 entries.push(...part);
             }
-            notice.textContent = "Читаем «" + root.name + "» · файлов: " + number.format(entries.length);
+            showStatus(notice, "Читаем «" + root.name + "» · файлов: " + number.format(entries.length));
         }
     }
     return {root_name: root.name, files: entries};
@@ -217,28 +217,28 @@ dropZone.addEventListener("drop", async event => {
     if (saving || readingFolder) return;
     const items = Array.from(event.dataTransfer.items || []).filter(item => item.kind === "file");
     if (items.length !== 1) {
-        notice.textContent = "Перетащите одну папку целиком.";
+        showStatus(notice, "Перетащите одну папку целиком.", true);
         return;
     }
     const item = items[0];
     const getEntry = item.getAsEntry || item.webkitGetAsEntry;
     if (!getEntry) {
-        notice.textContent = "Этот браузер не поддерживает перенос папок. Используйте кнопку выбора.";
+        showStatus(notice, "Этот браузер не поддерживает перенос папок. Используйте кнопку выбора.", true);
         return;
     }
     const directory = getEntry.call(item);
     if (!directory?.isDirectory) {
-        notice.textContent = "Для замера нужна папка. Перетащите её целиком.";
+        showStatus(notice, "Для замера нужна папка. Перетащите её целиком.", true);
         return;
     }
     readingFolder = true;
     input.disabled = true;
     updateStar();
-    notice.textContent = "Читаем «" + directory.name + "»…";
+    showStatus(notice, "Читаем «" + directory.name + "»…");
     try {
         displaySnapshot(await readDroppedFolder(directory));
     } catch {
-        notice.textContent = "Не удалось прочитать папку полностью. Проверьте доступ к файлам и выберите папку ещё раз.";
+        showStatus(notice, "Не удалось прочитать папку полностью. Проверьте доступ к файлам и выберите папку ещё раз.", true);
     } finally {
         readingFolder = false;
         input.disabled = !pickerSupported;
@@ -251,7 +251,7 @@ next.addEventListener("click", () => renderPage(currentPage + 1));
 
 if (!pickerSupported) {
     input.disabled = true;
-    notice.textContent = "Этот браузер не поддерживает выбор папки.";
+    showStatus(notice, "Этот браузер не поддерживает выбор папки.", true);
 }
 
 async function saveSnapshot() {
@@ -263,7 +263,7 @@ async function saveSnapshot() {
     saving = true;
     input.disabled = true;
     updateStar();
-    saveStatus.textContent = "Сохраняем замер…";
+    showStatus(saveStatus, "Сохраняем замер…");
     try {
         if (collectionSelect.value === "new") {
             const created = await fetch("/api/collections", {
@@ -276,7 +276,7 @@ async function saveSnapshot() {
                 return;
             }
             if (!created.ok) {
-                saveStatus.textContent = "Не удалось создать коллекцию. Проверь название и попробуй ещё раз.";
+                showStatus(saveStatus, "Не удалось создать коллекцию. Проверьте название и попробуйте ещё раз.", true);
                 return;
             }
             const collection = await created.json();
@@ -297,17 +297,17 @@ async function saveSnapshot() {
             promptForLogin();
         } else if (response.status === 201) {
             saved = true;
-            saveStatus.textContent = collectionSelect.value
+            showStatus(saveStatus, collectionSelect.value
                 ? "Замер сохранён в коллекции «" + collectionSelect.firstElementChild.textContent + "»."
-                : "Замер сохранён.";
+                : "Замер сохранён.");
         } else if (response.status === 404) {
             await loadCollections();
-            saveStatus.textContent = "Коллекция недоступна. Выбери, куда сохранить замер.";
+            showStatus(saveStatus, "Коллекция недоступна. Выберите, куда сохранить замер.", true);
         } else {
-            saveStatus.textContent = "Не удалось сохранить замер. Попробуй ещё раз.";
+            showStatus(saveStatus, "Не удалось сохранить замер. Попробуйте ещё раз.", true);
         }
     } catch {
-        saveStatus.textContent = "Ответ не получен. Перед повтором проверь избранное.";
+        showStatus(saveStatus, "Ответ не получен. Перед повтором проверьте избранное.", true);
     } finally {
         saving = false;
         input.disabled = !pickerSupported;
@@ -317,7 +317,7 @@ async function saveSnapshot() {
 
 star.addEventListener("click", saveSnapshot);
 function promptForLogin() {
-    saveStatus.textContent = "Войди, чтобы сохранить этот замер.";
+    showStatus(saveStatus, "Войдите, чтобы сохранить этот замер.");
     awaitingLogin = true;
     document.getElementById("account-link").click();
 }
@@ -327,13 +327,13 @@ document.addEventListener("account-login", async () => {
     const resumeSave = awaitingLogin;
     awaitingLogin = false;
     saved = false;
-    saveStatus.textContent = "";
+    showStatus(saveStatus, "");
     await loadCollections();
     if (resumeSave && !saveStatus.textContent) {
         if (destinations.length === 0) {
             saveSnapshot();
         } else {
-            saveStatus.textContent = "Выбери коллекцию и нажми «Сохранить замер».";
+            showStatus(saveStatus, "Выберите коллекцию и нажмите «Сохранить замер».");
             collectionSelect.focus();
         }
     }

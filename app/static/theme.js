@@ -1,18 +1,29 @@
 (() => {
     const key = "diskdelta.theme";
     const choices = ["system", "light", "dark"];
-    let theme = "system";
+    const root = document.documentElement;
+    function setTheme(value) {
+        const theme = choices.includes(value) ? value : "system";
+        root.dataset.theme = theme;
+        for (const button of document.querySelectorAll("#theme button")) {
+            button.setAttribute("aria-pressed", String(button.value === theme));
+        }
+    }
+
+    // Apply the stored choice before styles load, including on the login page.
     try {
-        const saved = localStorage.getItem(key);
-        if (choices.includes(saved)) theme = saved;
-    } catch { /* The switch also works with storage disabled. */ }
-    document.documentElement.dataset.theme = theme;
+        setTheme(localStorage.getItem(key));
+    } catch { setTheme("system"); }
     document.addEventListener("DOMContentLoaded", () => {
-        const select = document.getElementById("theme");
-        select.value = theme;
-        select.addEventListener("change", () => {
-            document.documentElement.dataset.theme = select.value;
-            try { localStorage.setItem(key, select.value); } catch { /* Per-page preference. */ }
+        setTheme(root.dataset.theme);
+        document.getElementById("theme").addEventListener("click", event => {
+            const button = event.target.closest("button");
+            if (!button) return;
+            setTheme(button.value);
+            try { localStorage.setItem(key, button.value); } catch { /* Per-page preference. */ }
         });
+    });
+    window.addEventListener("storage", event => {
+        if (event.key === key || event.key === null) setTheme(event.newValue);
     });
 })();
