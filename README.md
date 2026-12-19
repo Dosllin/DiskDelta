@@ -1,16 +1,26 @@
 <p align="center">
-  <img src="docs/images/diskdelta.svg" width="56" height="56" alt="">
+  <img src="docs/images/banner.svg" width="100%" alt="DiskDelta — Folder size maps and snapshot comparisons">
 </p>
-<h1 align="center">DiskDelta</h1>
-<p align="center">See which files grew, which disappeared, and how much space you gained or lost between two folder scans.</p>
+
+<p align="center">
+  <a href="https://www.python.org/"><img src="docs/images/badges/python.svg" height="27" alt="Python 3.14"></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="docs/images/badges/fastapi.svg" height="27" alt="FastAPI 0.165"></a>
+  <a href="https://www.postgresql.org/"><img src="docs/images/badges/postgresql.svg" height="27" alt="PostgreSQL 18"></a>
+  <a href="https://www.sqlalchemy.org/"><img src="docs/images/badges/sqlalchemy.svg" height="27" alt="SQLAlchemy 2.1"></a>
+  <a href="https://docs.docker.com/compose/"><img src="docs/images/badges/docker-compose.svg" height="27" alt="Docker Compose"></a>
+</p>
+
 <p align="center">
   <b>English</b> · <a href="README.ru.md">Русский</a> &nbsp;·&nbsp;
   <a href="#start">Quick start</a> &nbsp;·&nbsp;
   <a href="#demo">Walkthrough</a> &nbsp;·&nbsp;
-  <a href="#dev">Development</a>
+  <a href="#dev">Development</a> &nbsp;·&nbsp;
+  <a href=".github/workflows/ci.yml">CI</a>
 </p>
 
-<p align="center"><sub>Python 3.14 · FastAPI · PostgreSQL 18 · Docker Compose · <a href=".github/workflows/ci.yml">CI</a></sub></p>
+---
+
+See which files grew, which disappeared, and how much space you gained or lost between two folder scans.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/images/compare-light.png">

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title">
+  <title id="title">DiskDelta — Folder size maps and snapshot comparisons</title>
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="92%" r="79%">
+      <stop stop-color="#54283e"/>
+      <stop offset=".58" stop-color="#2a202b"/>
+      <stop offset="1" stop-color="#19191e"/>
+    </radialGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#833753"/>
+      <stop offset="1" stop-color="#35212f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" fill="url(#sky)"/>
+  <g fill="#ffc7d9">
+    <circle cx="64" cy="106" r="1.4"/><circle cx="106" cy="54" r="1" opacity=".5"/>
+    <circle cx="223" cy="37" r="1.3" opacity=".46"/><circle cx="270" cy="136" r="1.1"/>
+    <circle cx="352" cy="76" r="1.6" opacity=".7"/><circle cx="438" cy="31" r="1" opacity=".6"/>
+    <circle cx="797" cy="54" r="1.3" opacity=".5"/><circle cx="892" cy="131" r="1.2" opacity=".7"/>
+    <circle cx="973" cy="77" r="1.4"/><circle cx="1052" cy="27" r="1" opacity=".45"/>
+    <circle cx="1138" cy="115" r="1.4" opacity=".7"/>
+    <path d="M151 89l1 5 5 1-5 1-1 5-1-5-5-1 5-1zm939-30 1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity=".85"/>
+  </g>
+  <path fill="#3b2939" d="M0 166l79 31 63-15 80 28 43-14 145 46 182 18 164-12 139-25 95-42 61 19 70-35 79 24v111H0Z"/>
+  <path fill="url(#ridge)" opacity=".72" d="M0 155l66 35 33-10 110 43 47-8 118 26 204 29 197-16 121-29 51 9 84-26 80-34 40 14 49-18v130H0Z"/>
+  <path fill="#2c1e2b" d="M0 191l111 24 122 22 96-3 171 30 157 6 198-22 98-18 83-6 164-27v103H0Z"/>
+  <path fill="#19161f" d="M0 227l137 13 83 11 133 6 192 14 100 2 151-10 139-18 110-2 155-28v85H0Z"/>
+  <g stroke="#19161f" stroke-width="3" stroke-linejoin="round">
+    <path fill="#5a2a3e" d="M-3 196h57v53H-3zM106 221h61v32h-61zM1098 205h48v45h-48zM983 236h64v21h-64z"/>
+    <path fill="#903453" d="M54 196h31v22H54zM167 231h23v22h-23zM1146 205h57v24h-57zM1047 220h32v18h-32z"/>
+    <path fill="#472438" d="M54 218h52v31H54zM190 231h36v22h-36zM1146 229h57v21h-57zM1047 238h51v19h-51z"/>
+    <path fill="#332332" d="M-3 249h109v38H-3zM106 253h120v29H106zM226 246h40v29h-40zM266 253h60v22h-60zM905 254h78v31h-78zM983 257h115v27H983zM1098 250h105v36h-105z"/>
+    <path fill="#eb5986" d="M85 196h21v22H85zM1079 220h19v18h-19z"/>
+  </g>
+  <path fill="#131319" d="M0 267l98-3 119 11 101-3 215 10 169 4 155-9 112-7 74 5 157-14v39H0Z"/>
+  <g fill="#ff608e" transform="translate(568 25) scale(2)">
+    <path fill-rule="evenodd" d="M15 2a14 14 0 1 0 15 15H15V2Zm-4 14-4 7h8l-4-7Z"/>
+    <path d="M18 1.8A14.4 14.4 0 0 1 30.2 14H18V1.8Z"/>
+  </g>
+  <g text-anchor="middle" font-family="Arial, Helvetica, sans-serif">
+    <text x="600" y="169" fill="#ffffff" font-size="98" font-weight="700" letter-spacing="-4">DiskDelta</text>
+    <text x="600" y="217" fill="#f3e7ed" font-size="29">Folder size maps and snapshot comparisons</text>
+  </g>
+</svg>

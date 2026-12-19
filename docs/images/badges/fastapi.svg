@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="153" height="30" viewBox="0 0 153 30" role="img" aria-label="FastAPI 0.165">
+  <path fill="#414452" d="M4 0H97V30H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z"/>
+  <path fill="#007f75" d="M97 0H149a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H97Z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M17 6a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm1.3 1.8-6 8.3h4.1l-1 6 6.3-8.6h-4.3Z"/>
+  <g fill="#fff" font-family="Verdana, DejaVu Sans, sans-serif" font-weight="700" font-size="11" letter-spacing="1" text-anchor="middle">
+    <text x="60.5" y="19">FASTAPI</text>
+    <text x="125" y="19">0.165</text>
+  </g>
+</svg>
