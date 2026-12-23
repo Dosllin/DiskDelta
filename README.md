@@ -175,11 +175,11 @@ Use Python 3.14 or newer and an empty PostgreSQL database. Set `SESSION_SECRET` 
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m app.db.init
+python -m app.db.create_tables
 python -m uvicorn app.main:app --reload
 ```
 
-On Linux and macOS, activate the environment with `source .venv/bin/activate`. `app.db.init` creates missing tables and can run repeatedly. It does not migrate existing tables. The web container runs it on startup.
+On Linux and macOS, activate the environment with `source .venv/bin/activate`. `app.db.create_tables` creates missing tables and can run repeatedly. It does not migrate existing tables. The web container runs it on startup.
 
 ### Tests and dependencies
 

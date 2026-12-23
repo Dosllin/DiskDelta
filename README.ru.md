@@ -175,11 +175,11 @@ erDiagram
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m app.db.init
+python -m app.db.create_tables
 python -m uvicorn app.main:app --reload
 ```
 
-На Linux и macOS активируйте окружение командой `source .venv/bin/activate`. Команда `app.db.init` создаёт недостающие таблицы. Её можно запускать повторно. Структуру существующих таблиц нужно обновлять отдельно. В Docker инициализация запускается автоматически.
+На Linux и macOS активируйте окружение командой `source .venv/bin/activate`. Команда `app.db.create_tables` создаёт недостающие таблицы. Её можно запускать повторно. Структуру существующих таблиц нужно обновлять отдельно. В Docker инициализация запускается автоматически.
 
 ### Тесты и зависимости
 
